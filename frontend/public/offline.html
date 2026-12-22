@@ -51,7 +51,9 @@
       margin-bottom: 24px;
       line-height: 1.6;
     }
-    button {
+    .btn {
+      display: inline-block;
+      text-decoration: none;
       background: #0f3460;
       color: white;
       border: none;
@@ -61,7 +63,7 @@
       cursor: pointer;
       transition: background 0.2s;
     }
-    button:hover {
+    .btn:hover {
       background: #1a4a80;
     }
   </style>
@@ -75,7 +77,7 @@
     </div>
     <h1>Vous êtes hors ligne</h1>
     <p>Impossible de charger les dernières analyses. Vérifiez votre connexion internet et réessayez.</p>
-    <button onclick="window.location.reload()">Réessayer</button>
+    <a class="btn" href="">Réessayer</a>
   </div>
 </body>
 </html>
