@@ -11,9 +11,19 @@ export function useFavorites() {
     const saved = localStorage.getItem(FAVORITES_KEY);
     if (saved) {
       try {
-        setFavorites(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        // localStorage est modifiable par l'utilisateur ou par un script tiers :
+        // on ne garde que des objets avec les champs utilisés à l'affichage.
+        if (Array.isArray(parsed)) {
+          setFavorites(parsed.filter(
+            f => f && typeof f === 'object' && typeof f.url === 'string' && typeof f.titre === 'string'
+          ));
+        } else {
+          localStorage.removeItem(FAVORITES_KEY);
+        }
       } catch (e) {
         console.error('Erreur chargement favoris:', e);
+        localStorage.removeItem(FAVORITES_KEY);
         setFavorites([]);
       }
     }
