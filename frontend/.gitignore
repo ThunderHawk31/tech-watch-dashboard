@@ -22,3 +22,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .env
+
+# Vercel installs with Yarn (packageManager: yarn@1.22.22); yarn.lock is the lockfile
+package-lock.json
