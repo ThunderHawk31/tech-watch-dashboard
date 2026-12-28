@@ -180,16 +180,16 @@ export default function TickerWatchlistPage() {
 }
 
 const styles = {
-  page:       { maxWidth: 680, margin: '0 auto', padding: '32px 24px', fontFamily: "'DM Sans', sans-serif", color: '#e8edf4' },
+  page:       { maxWidth: 680, margin: '0 auto', padding: '32px 24px', fontFamily: "'DM Sans', sans-serif", color: 'hsl(var(--foreground))' },
   header:     { marginBottom: 28 },
   headerLeft: { display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 8 },
-  title:      { fontSize: 22, fontWeight: 600, letterSpacing: '-0.3px', color: '#e8edf4' },
+  title:      { fontSize: 22, fontWeight: 600, letterSpacing: '-0.3px', color: 'hsl(var(--foreground))' },
   tag: {
     fontFamily: "'DM Mono', monospace", fontSize: 11, color: '#D4A853',
     background: 'rgba(212,168,83,0.1)', border: '1px solid rgba(212,168,83,0.2)',
     padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 1,
   },
-  subtitle:   { fontSize: 13, color: '#64748b', lineHeight: 1.5 },
+  subtitle:   { fontSize: 13, color: 'hsl(var(--muted-foreground))', lineHeight: 1.5 },
   addForm:    { flexWrap: 'wrap', display: 'flex', gap: 10, marginBottom: 24 },
   tickerInput: {
     width: 130, background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 8,
@@ -208,7 +208,7 @@ const styles = {
   stat:     { background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 8, padding: '10px 16px' },
   statVal:  { fontSize: 18, fontWeight: 500, fontFamily: "'DM Mono', monospace" },
   statLbl:  { fontSize: 10, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.8px', marginTop: 2, fontFamily: "'DM Mono', monospace" },
-  sectionLabel: { fontFamily: "'DM Mono', monospace", fontSize: 10, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 },
+  sectionLabel: { fontFamily: "'DM Mono', monospace", fontSize: 10, color: 'hsl(var(--muted-foreground))', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 },
   list:     { display: 'flex', flexDirection: 'column', gap: 8 },
   row: {
     background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 10,
@@ -230,7 +230,7 @@ const styles = {
     borderRadius: '50%', top: 3, left: 3, transition: 'transform 0.2s', display: 'block',
   },
   deleteBtn:  { background: 'none', border: '1px solid transparent', color: '#64748b', cursor: 'pointer', borderRadius: 6, padding: '4px 8px', fontSize: 13 },
-  empty:      { textAlign: 'center', padding: '48px 0', color: '#64748b', fontSize: 14 },
+  empty:      { textAlign: 'center', padding: '48px 0', color: 'hsl(var(--muted-foreground))', fontSize: 14 },
   toast: {
     position: 'fixed', bottom: 24, right: 24, background: '#111f33',
     border: '1px solid #1e2d42', borderLeft: '3px solid #22c55e',

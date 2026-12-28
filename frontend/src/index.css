@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: dark;
   /* DESIGN.md : fond encre, texte chaud, un seul accent (--level) pour les niveaux 4-5. */
   --background: 220 17% 7.1%;
   --foreground: 42 21% 90.6%;
@@ -39,6 +40,7 @@
 }
 
 .light {
+  color-scheme: light dark;
   /* Thème clair PROVISOIRE (DESIGN.md) : valeurs calculées pour le contraste, pas encore dessinées. */
   --background: 45 31% 94.9%;
   --foreground: 45 8% 10.2%;
