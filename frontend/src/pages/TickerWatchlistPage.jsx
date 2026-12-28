@@ -190,13 +190,13 @@ const styles = {
     padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 1,
   },
   subtitle:   { fontSize: 13, color: '#64748b', lineHeight: 1.5 },
-  addForm:    { display: 'flex', gap: 10, marginBottom: 24 },
+  addForm:    { flexWrap: 'wrap', display: 'flex', gap: 10, marginBottom: 24 },
   tickerInput: {
     width: 130, background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 8,
     padding: '10px 12px', color: '#e8edf4', fontFamily: "'DM Mono', monospace", fontSize: 13, outline: 'none',
   },
   labelInput: {
-    flex: 1, background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 8,
+    flex: '1 1 160px', minWidth: 0, background: '#0d1a2d', border: '1px solid #1e2d42', borderRadius: 8,
     padding: '10px 12px', color: '#e8edf4', fontFamily: "'DM Sans', sans-serif", fontSize: 13, outline: 'none',
   },
   btn: {
