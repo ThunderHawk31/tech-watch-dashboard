@@ -147,6 +147,7 @@ const ArticleCard = memo(({ article, onOpenModal, onTickerClick, activeTicker, o
               className="shrink-0 mt-0.5"
               style={{ padding: '8px', margin: '-8px' }}
               title={lang === 'fr' ? 'Voir en anglais' : 'Voir en français'}
+              aria-label={lang === 'fr' ? 'Voir le titre en anglais' : 'Voir le titre en français'}
             >
               <span className={`flex p-1 rounded-md transition-colors ${lang === 'en' ? 'text-primary-text bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
                 <Languages className="w-3.5 h-3.5" />

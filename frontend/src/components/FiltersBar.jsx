@@ -45,8 +45,10 @@ const FiltersBar = ({ filters, setFilters }) => {
             />
           </div>
           <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Trier par</span>
             <Select value={filters.sort} onValueChange={(value) => handleFilterChange('sort', value)}>
-              <SelectTrigger className="w-[130px]">
+              <SelectTrigger className="w-[130px]" aria-label="Trier par">
                 <SelectValue placeholder="Trier par" />
               </SelectTrigger>
               <SelectContent>
@@ -55,9 +57,12 @@ const FiltersBar = ({ filters, setFilters }) => {
                 <SelectItem value="az">A–Z</SelectItem>
               </SelectContent>
             </Select>
+            </div>
 
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Sentiment</span>
             <Select value={filters.sentiment} onValueChange={(value) => handleFilterChange('sentiment', value)}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-[140px]" aria-label="Sentiment">
                 <SelectValue placeholder="Sentiment" />
               </SelectTrigger>
               <SelectContent>
@@ -67,9 +72,12 @@ const FiltersBar = ({ filters, setFilters }) => {
                 <SelectItem value="Neutre">Neutre</SelectItem>
               </SelectContent>
             </Select>
+            </div>
 
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Importance min.</span>
             <Select value={filters.minImportance} onValueChange={(value) => handleFilterChange('minImportance', value)}>
-              <SelectTrigger className="w-[130px]">
+              <SelectTrigger className="w-[130px]" aria-label="Importance minimale">
                 <SelectValue placeholder="Importance" />
               </SelectTrigger>
               <SelectContent>
@@ -79,6 +87,7 @@ const FiltersBar = ({ filters, setFilters }) => {
                 <SelectItem value="5">5 étoiles</SelectItem>
               </SelectContent>
             </Select>
+            </div>
           </div>
         </div>
 
@@ -90,6 +99,7 @@ const FiltersBar = ({ filters, setFilters }) => {
               <button
                 key={name}
                 onClick={() => toggleSector(name)}
+                aria-pressed={active}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm border transition-all duration-150 ${
                   active
                     ? 'border-transparent text-white font-medium'
