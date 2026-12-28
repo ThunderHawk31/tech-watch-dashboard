@@ -1,4 +1,4 @@
-import { levelOf, presentLevels, rankBrief, briefReason, groupByDay, daySummary } from '../brief';
+import { levelOf, presentLevels, levelCounts, selectBrief, rankBrief, briefReason, groupByDay, daySummary } from '../brief';
 import { parisDayKey, parisDayBounds, formatDayHeading, formatTime } from '../dates';
 
 const art = (id, importance, date, extra = {}) => ({ id, importance, date, ...extra });
@@ -157,5 +157,35 @@ describe('daySummary', () => {
 
   it('jour vide : aucun secteur', () => {
     expect(daySummary([])).toEqual({ count: 0, counts: {}, topSector: null, topCount: 0 });
+  });
+});
+
+describe('levelCounts', () => {
+  it("compte les articles par importance, au format de presentLevels", () => {
+    const counts = levelCounts([art('a', 3, 'x'), art('b', 3, 'x'), art('c', 2, 'x')]);
+    expect(counts).toEqual({ 3: 2, 2: 1 });
+    expect(presentLevels(counts).map(l => l.key)).toEqual(['notable', 'mineur']);
+  });
+});
+
+describe('selectBrief', () => {
+  const day = [art('a', 4, '2026-12-28T09:00:00Z'), art('b', 3, '2026-12-28T08:00:00Z'), art('c', 3, '2026-12-28T07:00:00Z')];
+
+  it('prend le classement du jour, trié par rang_du_jour, même si un autre article est plus important', () => {
+    const ranked = [art('c', 3, 'x', { rangDuJour: 2 }), art('b', 3, 'x', { rangDuJour: 1 })];
+    const res = selectBrief(ranked, day);
+    expect(res.editorial).toBe(true);
+    expect(res.items.map(a => a.id)).toEqual(['b', 'c']);
+  });
+
+  it('garde le tri actuel (importance puis date) sans classement', () => {
+    const res = selectBrief([], day);
+    expect(res.editorial).toBe(false);
+    expect(res.items.map(a => a.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('plafonne à 5', () => {
+    const ranked = Array.from({ length: 8 }, (_, i) => art(`r${i}`, 3, 'x', { rangDuJour: i + 1 }));
+    expect(selectBrief(ranked, day).items).toHaveLength(5);
   });
 });

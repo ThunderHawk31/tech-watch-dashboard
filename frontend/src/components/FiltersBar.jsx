@@ -83,7 +83,9 @@ const FiltersBar = ({ filters, setFilters, dayCounts = {}, parImportance = null,
                 className={`h-11 inline-flex items-center gap-1.5 px-3 rounded-full border text-sm ${
                   active
                     ? 'bg-foreground text-background border-foreground'
-                    : 'border-input bg-transparent text-foreground hover:bg-muted'
+                    : count > 0
+                      ? 'border-input bg-transparent text-foreground hover:bg-muted'
+                      : 'border-border bg-transparent text-dim hover:bg-muted hover:text-foreground'
                 }`}
               >
                 {name}

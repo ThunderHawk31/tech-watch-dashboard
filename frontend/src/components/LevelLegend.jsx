@@ -1,10 +1,11 @@
 import { presentLevels } from "../lib/brief";
 
-// Légende des niveaux d'importance. N'affiche que les niveaux qui ont au moins
-// un article (aujourd'hui aucun article n'est « systémique »).
-export const LevelLegend = ({ parImportance }) => {
-  if (!parImportance) return null;
-  const levels = presentLevels(parImportance);
+// Légende des niveaux d'importance. N'affiche que les niveaux présents dans la
+// liste affichée : `counts` = { importance: nombre } calculé sur les articles
+// visibles (brief + liste), pas sur la base entière.
+export const LevelLegend = ({ counts }) => {
+  if (!counts) return null;
+  const levels = presentLevels(counts);
   if (levels.length === 0) return null;
 
   return (

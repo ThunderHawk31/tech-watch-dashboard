@@ -27,6 +27,16 @@ export function presentLevels(parImportance = {}) {
   });
 }
 
+// Répartition { 5: n, 4: n, … } d'une liste d'articles, au format de presentLevels.
+export function levelCounts(articles = []) {
+  const counts = {};
+  articles.forEach(a => {
+    const n = Number(a.importance) || 0;
+    counts[n] = (counts[n] || 0) + 1;
+  });
+  return counts;
+}
+
 const byImportanceThenDate = (a, b) =>
   (b.importance || 0) - (a.importance || 0) || new Date(b.date) - new Date(a.date);
 
@@ -45,6 +55,18 @@ export function rankBrief(articles = []) {
   const marked = ranked.filter(a => isMarked(a.importance)).length;
   const size = Math.min(5, Math.max(3, marked));
   return ranked.slice(0, size);
+}
+
+// Choix du brief : le classement éditorial du jour (rang_du_jour, déjà filtré sur
+// rang_date = aujourd'hui) s'il existe, sinon le tri importance puis date des
+// articles du dernier jour. 5 articles au plus dans les deux cas.
+export function selectBrief(ranked = [], dayArticles = []) {
+  const editorial = ranked
+    .filter(a => Number.isFinite(a.rangDuJour))
+    .sort((a, b) => a.rangDuJour - b.rangDuJour)
+    .slice(0, 5);
+  if (editorial.length > 0) return { items: editorial, editorial: true };
+  return { items: rankBrief(dayArticles), editorial: false };
 }
 
 // Segments de justification de la note : on coupe avant eux.

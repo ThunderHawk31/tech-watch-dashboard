@@ -3,8 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { Info, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
-import { fetchArticles as fetchArticlesAPI, fetchArticleById, fetchStats, fetchLatestArticleDate, fetchDayArticles } from "../api";
-import { rankBrief, groupByDay, daySummary } from "../lib/brief";
+import { fetchArticles as fetchArticlesAPI, fetchArticleById, fetchStats, fetchLatestArticleDate, fetchDayArticles, fetchRankedBrief } from "../api";
+import { selectBrief, levelCounts, groupByDay, daySummary } from "../lib/brief";
 import { formatDayLong, formatDayHeading, formatTime } from "../lib/dates";
 import { sectorConfig, sectorTintClass } from "../lib/config";
 import { useAdmin } from "../contexts/AdminContext";
@@ -54,6 +54,7 @@ const HomePage = () => {
   const [stats, setStats] = useState(null);
   const [latestDate, setLatestDate] = useState(null);
   const [dayData, setDayData] = useState({ dayKey: null, articles: [] });
+  const [ranked, setRanked] = useState({ dayKey: null, articles: [] });
   const [dayLoading, setDayLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [selectedArticle, setSelectedArticle] = useState(null);
@@ -144,10 +145,10 @@ const HomePage = () => {
     fetchLatestArticleDate()
       .then(latest => {
         setLatestDate(latest);
-        return fetchDayArticles(latest);
+        return Promise.all([fetchDayArticles(latest), fetchRankedBrief()]);
       })
-      .then(setDayData)
-      .catch(() => { setLatestDate(null); setDayData({ dayKey: null, articles: [] }); })
+      .then(([day, rank]) => { setDayData(day); setRanked(rank); })
+      .catch(() => { setLatestDate(null); setDayData({ dayKey: null, articles: [] }); setRanked({ dayKey: null, articles: [] }); })
       .finally(() => setDayLoading(false));
   }, []);
 
@@ -194,12 +195,13 @@ const HomePage = () => {
         fetchStats(),
         fetchLatestArticleDate()
       ]);
-      const freshDay = await fetchDayArticles(freshLatestDate);
+      const [freshDay, freshRanked] = await Promise.all([fetchDayArticles(freshLatestDate), fetchRankedBrief()]);
       setArticles(data.articles);
       setTotalCount(data.total);
       setStats(freshStats);
       setLatestDate(freshLatestDate);
       setDayData(freshDay);
+      setRanked(freshRanked);
       toast.success("Articles actualisés");
       if (isAdmin) {
         attachNotes(data.articles).then(setArticles);
@@ -223,11 +225,18 @@ const HomePage = () => {
 
   // Le brief ne s'affiche que sans filtre : dès qu'on cherche, la liste est la réponse.
   const showBrief = !filtersActive;
-  const briefIds = new Set(showBrief && filters.sort === 'recent' ? rankBrief(dayData.articles).map(a => a.id) : []);
+  // Brief : classement du jour de n8n (rang_date = aujourd'hui) s'il existe, sinon
+  // importance puis date sur le dernier jour d'articles.
+  const brief = selectBrief(ranked.articles, dayData.articles);
+  const briefDayKey = brief.editorial ? ranked.dayKey : dayData.dayKey;
+  const briefIds = new Set(showBrief && filters.sort === 'recent' ? brief.items.map(a => a.id) : []);
   const listArticles = articles.filter(a => !briefIds.has(a.id));
   const groups = filters.sort === 'recent'
     ? groupByDay(listArticles)
     : [{ key: null, items: listArticles }];
+
+  // Légende : seulement les niveaux présents dans ce qui est affiché (brief + liste).
+  const visibleLevels = levelCounts([...(showBrief ? brief.items : []), ...listArticles]);
 
   // Chiffres du jour (un secteur hors des 8 est compté dans « Autre »).
   const summary = daySummary(dayData.articles, name => (sectorConfig[name] ? name : 'Autre'));
@@ -288,8 +297,8 @@ const HomePage = () => {
 
       {showBrief && (
         <BriefSection
-          dayKey={dayData.dayKey}
-          articles={dayData.articles}
+          dayKey={briefDayKey}
+          articles={brief.items}
           loading={dayLoading}
           onOpenModal={handleOpenModal}
         />
@@ -305,7 +314,7 @@ const HomePage = () => {
 
       <h2 className="sr-only">Liste des articles</h2>
       <div className="pt-4 pb-3">
-        <LevelLegend parImportance={stats?.parImportance} />
+        <LevelLegend counts={visibleLevels} />
       </div>
 
       {loading ? (

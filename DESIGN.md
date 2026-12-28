@@ -234,16 +234,16 @@ Presque rectiligne : les champs ont un rayon de 6 px, les puces de secteur sont 
 ## Components
 
 ### Lignes d'articles
-Le composant central, en quatre intensités. **Brief** (20 px, gras, rang en mono, une phrase de pourquoi sur une seule ligne tronquée, méta à droite) ; **Tête** (24 px, 20 px sur mobile ; résumé de deux lignes ; le libellé « MAJEUR » ouvre la ligne de méta, en ambre) ; **Normale** (17 px, méta) ; **Mineure** (15 px, gris acier, méta en gris voilé). La méta se lit « [MAJEUR] · heure (mobile) · Secteur teinté · tickers · ● sentiment ». Le titre est le lien vers l'article ; au survol il passe de `ink-muted` à `ink`, avec soulignement au focus clavier visible.
+Le composant central, en quatre intensités. **Brief** (20 px, gras, rang en mono, une phrase de pourquoi sur deux lignes au plus, méta à droite) ; **Tête** (24 px, 20 px sur mobile ; résumé de deux lignes ; le libellé « MAJEUR » ouvre la ligne de méta, en ambre) ; **Normale** (17 px, méta) ; **Mineure** (15 px, gris acier, méta en gris voilé). La méta se lit « [MAJEUR] · heure (mobile) · Secteur teinté · tickers · ● sentiment ». Le titre est le lien vers l'article ; au survol il passe de `ink-muted` à `ink`, avec soulignement au focus clavier visible.
 
 ### Recherche et filtres
 Une seule ligne : un champ de recherche (190 px, fond `field`, bordure `field-border`, 44 px de haut), les puces de secteur, et un bouton texte « Filtres » à droite (sans cadre, avec le nombre de réglages actifs). Tri, Sentiment et Importance minimale sont dans un panneau replié sous cette ligne, chacun avec un libellé visible ; il s'ouvre de lui-même si l'un d'eux est actif. L'importance minimale ne propose que les niveaux qui ont au moins un article. La ligne passe à la ligne sur écran étroit.
 
 ### Puces de secteur
-Huit pilules à bordure, sans teinte (la teinte est réservée au mot du secteur dans les lignes), avec le compteur du jour en mono (« Cybersécurité 3 »). Actives : fond `ink`, texte `ground`, `aria-pressed` vrai. Sur mobile, elles défilent horizontalement.
+Huit pilules à bordure, sans teinte (la teinte est réservée au mot du secteur dans les lignes), avec le compteur du jour en mono (« Cybersécurité 3 »). Une puce sans article ce jour-là n'a pas de compteur et est pâle (texte `ink-dim`, bordure `border` au lieu de `field-border`) : elle reste cliquable et reprend l'aspect normal au survol. Actives : fond `ink`, texte `ground`, `aria-pressed` vrai. Sur mobile, elles défilent horizontalement.
 
 ### Légende des niveaux
-Une ligne unique en tête de liste : « Systémique (5) · Majeur (4) · Notable (3) · Mineur (1-2) ». N'affiche que les niveaux existants. Seul « Majeur » (et « Systémique ») est en ambre.
+Une ligne unique en tête de liste : « Systémique (5) · Majeur (4) · Notable (3) · Mineur (1-2) ». N'affiche que les niveaux présents dans ce qui est affiché (brief et liste), pas ceux de la base entière : elle change avec les filtres. Seul « Majeur » (et « Systémique ») est en ambre.
 
 ### Langue des titres
 Un bouton segmenté FR / EN dans le header (et dans le menu mobile), jamais dans la barre de filtres : c'est un réglage global. Actif : fond `ink`, texte `ground`.
@@ -273,4 +273,5 @@ Barre basse de 52 px minimum sur fond `field`, filet supérieur, une phrase, un 
 - **Don't** mettre une icône colorée, une pastille ou un emoji devant un titre.
 - **Don't** utiliser l'ambre pour un lien, un bouton ou un survol.
 - **Don't** empiler trois cartes identiques en grille, ni animer l'entrée des lignes (pas de cascade `fadeInUp`) ; respecter `prefers-reduced-motion`.
-- **Don't** afficher `score_reason` tel quel : le brief n'en montre qu'une ligne nettoyée, et rien s'il parle de critères de notation.
+- **Don't** afficher `score_reason` tel quel : le brief n'en montre qu'une ligne nettoyée, et rien s'il parle de critères de notation. `pourquoi`, écrit pour le lecteur, passe avant.
+- **Do** construire le brief sur le classement éditorial du jour (`rang_date` = aujourd'hui à Paris, trié par `rang_du_jour`, écrit par le workflow n8n « Classement du jour » à 10h45 et 18h45) ; sans classement, importance puis date.

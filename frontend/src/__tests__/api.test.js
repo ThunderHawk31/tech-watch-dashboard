@@ -1,4 +1,4 @@
-import { fetchArticles, fetchAllArticles, fetchStats, fetchDayArticles } from '../api';
+import { fetchArticles, fetchAllArticles, fetchStats, fetchDayArticles, fetchRankedBrief } from '../api';
 
 // On mocke fetch pour inspecter l'URL PostgREST réellement construite,
 // sans dépendre d'un vrai Supabase. C'est le point qui a cassé l'export
@@ -166,16 +166,34 @@ describe('fetchDayArticles (brief du jour)', () => {
     expect(res.articles).toHaveLength(1);
   });
 
-  it('ne demande pas pourquoi ni rang_du_jour tant que les colonnes n\'existent pas', async () => {
-    mockFetchOnce({ body: [] });
-    await fetchDayArticles('2026-12-22T09:33:00Z');
-    const select = calledUrl().searchParams.get('select');
-    expect(select).not.toMatch(/pourquoi|rang_du_jour/);
-  });
-
   it('retourne un jour vide plutôt que de lever une erreur', async () => {
     mockFetchOnce({ ok: false });
     const res = await fetchDayArticles('2026-12-22T09:33:00Z');
     expect(res).toEqual({ dayKey: null, articles: [] });
+  });
+});
+
+describe('fetchRankedBrief (classement du jour n8n)', () => {
+  it("filtre sur rang_date = aujourd'hui à Paris et trie par rang_du_jour", async () => {
+    mockFetchOnce({
+      body: [
+        { article_id: 'a', title: 't1', importance: 3, rang_du_jour: 1, rang_date: '2026-12-28', pourquoi: 'Parce que.' },
+        { article_id: 'b', title: 't2', importance: 3, rang_du_jour: 2, rang_date: '2026-12-28', pourquoi: null }
+      ]
+    });
+    // 23h30 UTC le 27 = 00h30 à Paris le 28 : le jour de Paris, pas celui d'UTC
+    const res = await fetchRankedBrief(new Date('2026-12-27T23:30:00Z'));
+
+    const url = calledUrl();
+    expect(url.searchParams.get('rang_date')).toBe('eq.2026-12-28');
+    expect(url.searchParams.get('order')).toBe('rang_du_jour.asc');
+    expect(url.searchParams.get('select')).toMatch(/pourquoi.*rang_du_jour.*rang_date/);
+    expect(res.dayKey).toBe('2026-12-28');
+    expect(res.articles.map(a => [a.id, a.rangDuJour, a.pourquoi])).toEqual([['a', 1, 'Parce que.'], ['b', 2, '']]);
+  });
+
+  it('retourne une liste vide plutôt que de lever une erreur', async () => {
+    mockFetchOnce({ ok: false });
+    expect(await fetchRankedBrief(new Date('2026-12-28T10:00:00Z'))).toEqual({ dayKey: null, articles: [] });
   });
 });

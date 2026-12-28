@@ -67,7 +67,7 @@ export const BriefSection = ({ dayKey, articles, loading, onOpenModal }) => {
                   {sanitizeText(articleTitle(a, lang))}
                 </a>
                 {reason && (
-                  <p className="mt-1.5 text-[15px] text-muted-foreground truncate">{sanitizeText(reason)}</p>
+                  <p className="mt-1.5 text-[15px] leading-[1.45] text-muted-foreground line-clamp-2">{sanitizeText(reason)}</p>
                 )}
                 <p className="mt-1 text-[13px] text-muted-foreground sm:hidden">
                   {isMarked(a.importance) && <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-level">{levelLabel(a.importance)} · </span>}

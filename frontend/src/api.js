@@ -6,7 +6,7 @@ const SUPABASE_BASE     = process.env.REACT_APP_SUPABASE_BASE_URL;
 const SUPABASE_URL      = `${SUPABASE_BASE}/rest/v1/techwatch_articles`;
 const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
 
-const ARTICLE_COLUMNS = 'article_id,slug,title,title_en,published_at,url,analysis,importance,sentiment,tickers,sector,source,score_reason';
+const ARTICLE_COLUMNS = 'article_id,slug,title,title_en,published_at,url,analysis,importance,sentiment,tickers,sector,source,score_reason,pourquoi,rang_du_jour,rang_date';
 const PAGE_SIZE = 15;
 
 function supabaseHeaders(extra = {}) {
@@ -54,12 +54,12 @@ function mapArticle(row) {
     tokens: row.tokens || 0,
     source: row.source || '',
     scoreReason: row.score_reason || '',
-    // Champs prévus, lus seulement si la requête les renvoie (ils ne sont PAS dans
-    // ARTICLE_COLUMNS tant que les colonnes n'existent pas : une colonne absente
-    // ferait échouer toute la requête). `pourquoi` : phrase écrite pour le lecteur ;
-    // `rang_du_jour` : classement éditorial du jour, rempli plus tard par n8n.
+    // Classement éditorial écrit par le workflow n8n « Classement du jour » (10h45
+    // et 18h45) : `pourquoi` = phrase écrite pour le lecteur, `rang_du_jour` = rang,
+    // `rang_date` = jour (Paris) auquel ce rang s'applique.
     pourquoi: typeof row.pourquoi === 'string' ? row.pourquoi : '',
     rangDuJour: Number.isFinite(row.rang_du_jour) ? row.rang_du_jour : null,
+    rangDate: typeof row.rang_date === 'string' ? row.rang_date : null,
     portfolioNote: row.portfolio_note || ''
   };
 }
@@ -261,6 +261,29 @@ export async function fetchDayArticles(latestDate) {
     return { dayKey, articles: rows.map(mapArticle) };
   } catch (error) {
     console.error('❌ Erreur articles du jour:', error);
+    return { dayKey: null, articles: [] };
+  }
+}
+
+// Classement éditorial du jour : les articles dont rang_date est aujourd'hui
+// (heure de Paris), triés par rang_du_jour. Tableau vide s'il n'y en a pas encore
+// (le workflow tourne à 10h45 et 18h45) ou si la requête échoue : le brief retombe
+// alors sur le tri par importance.
+export async function fetchRankedBrief(now = new Date()) {
+  try {
+    const dayKey = parisDayKey(now);
+    const params = new URLSearchParams();
+    params.set('select', ARTICLE_COLUMNS);
+    params.set('rang_date', `eq.${dayKey}`);
+    params.set('rang_du_jour', 'not.is.null');
+    params.set('order', 'rang_du_jour.asc');
+    params.set('limit', '10');
+    const response = await fetch(`${SUPABASE_URL}?${params.toString()}`, { headers: supabaseHeaders() });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    return { dayKey, articles: rows.map(mapArticle) };
+  } catch (error) {
+    console.error('❌ Erreur classement du jour:', error);
     return { dayKey: null, articles: [] };
   }
 }
