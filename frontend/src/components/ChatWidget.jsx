@@ -14,7 +14,7 @@ const INITIAL_MESSAGE = {
 const styles = {
   overlay: {
     position: 'fixed',
-    bottom: '6rem',
+    bottom: 'calc(6rem + var(--install-bar-h, 0px))',
     right: '1.5rem',
     width: '350px',
     height: '500px',
@@ -103,7 +103,7 @@ const styles = {
   },
   fab: {
     position: 'fixed',
-    bottom: '1.5rem',
+    bottom: 'calc(1.5rem + var(--install-bar-h, 0px))',
     right: '1.5rem',
     width: '3.25rem',
     height: '3.25rem',
@@ -226,9 +226,9 @@ export default function ChatWidget() {
           from { opacity: 0; transform: translateY(16px) scale(0.97); }
           to   { opacity: 1; transform: translateY(0)   scale(1); }
         }
-        @keyframes dotBounce {
-          0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-          40%            { transform: translateY(-5px); opacity: 1; }
+        @keyframes dotPulse {
+          0%, 80%, 100% { opacity: 0.35; }
+          40%           { opacity: 1; }
         }
         .chat-dot {
           display: inline-block;
@@ -237,8 +237,11 @@ export default function ChatWidget() {
           margin: 0 2px;
           border-radius: 50%;
           background: hsl(var(--muted-foreground));
-          animation: dotBounce 1.1s infinite ease-in-out;
+          animation: dotPulse 1.2s infinite cubic-bezier(0.25, 1, 0.5, 1);
           vertical-align: middle;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .chat-dot { animation: none; opacity: 0.7; }
         }
         #chat-fab:hover {
           transform: scale(1.08);
