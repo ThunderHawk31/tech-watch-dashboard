@@ -8,6 +8,7 @@ import {
   Sun, Moon, Zap, Sparkles, TrendingUp, Star
 } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
+import { LangToggle } from './LangToggle';
 import { useFavorites } from "../contexts/FavoritesContext";
 
 export const NavigationMenu = ({ isOpen, setIsOpen }) => {
@@ -87,7 +88,7 @@ export const NavigationMenu = ({ isOpen, setIsOpen }) => {
                     onClick={() => setIsOpen(false)}
                     className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 group ${
                       isActive
-                        ? "bg-primary/20 text-primary-text"
+                        ? "text-foreground underline underline-offset-4"
                         : "hover:bg-muted text-foreground"
                     }`}
                   >
@@ -116,6 +117,12 @@ export const NavigationMenu = ({ isOpen, setIsOpen }) => {
             </nav>
 
             <Separator className="my-6" />
+
+            {/* Langue des titres */}
+            <div className="px-4 pb-3 flex items-center justify-between">
+              <span className="px-4 text-sm text-muted-foreground">Langue des titres</span>
+              <LangToggle />
+            </div>
 
             {/* Theme Toggle */}
             <div className="px-4">

@@ -52,7 +52,7 @@ export const InstallButton = () => {
       onClick={handleInstall}
       variant="outline"
       size="sm"
-      className="border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
+      className="h-11 text-muted-foreground hover:text-foreground"
     >
       <Download className="w-4 h-4 mr-2" />
       Installer

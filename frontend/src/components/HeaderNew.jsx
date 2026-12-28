@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bookmark, Zap, Sun, Moon } from "lucide-react";
+import { Bookmark, Menu, Sun, Moon } from "lucide-react";
 import { NavigationMenu } from "./NavigationMenu";
 import { useFavorites } from "../contexts/FavoritesContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { Badge } from "./ui/badge";
 import { InstallButton } from './InstallButton';
+import { LangToggle } from './LangToggle';
 
 export const HeaderNew = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,8 +20,8 @@ const location = useLocation();
 
   return (
     <>
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border safe-area-header">
-        <div className="container mx-auto px-4">
+      <header className="sticky top-0 z-50 bg-background border-b border-border safe-area-header">
+        <div className="mx-auto max-w-[1120px] px-4">
           <div className="flex items-center justify-between h-16">
 
             {/* Logo - Sur desktop = Link normal, sur mobile = bouton menu */}
@@ -30,18 +31,13 @@ const location = useLocation();
                 onClick={() => setMenuOpen(true)}
                 className="flex items-center gap-3 group md:hidden"
               >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center transition-transform group-hover:scale-105 group-active:scale-95">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-bold text-xl hidden sm:block">Tech Watch</span>
+                <Menu className="w-5 h-5" aria-hidden="true" />
+                <span className="font-semibold text-lg">Tech Watch</span>
               </button>
 
               {/* Desktop: Logo normal comme avant */}
               <Link to="/app" className="hidden md:flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-bold text-xl">Tech Watch</span>
+                <span className="font-semibold text-lg">Tech Watch</span>
               </Link>
             </div>
 
@@ -49,24 +45,24 @@ const location = useLocation();
             <nav className="hidden md:flex items-center gap-1">
               <Link
                 to="/app"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/app') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors ${
+                  isActive('/app') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 Accueil
               </Link>
               <Link
                 to="/stats"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/stats') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors ${
+                  isActive('/stats') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 Stats
               </Link>
               <Link
                 to="/favoris"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
-                  isActive('/favoris') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors flex items-center gap-2 ${
+                  isActive('/favoris') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 Favoris
@@ -78,24 +74,24 @@ const location = useLocation();
               </Link>
               <Link
                 to="/tendances"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/tendances') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors ${
+                  isActive('/tendances') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 Tendances
               </Link>
               <Link
                 to="/about"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/about') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors ${
+                  isActive('/about') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 À propos
               </Link>
               <Link
                 to="/watchlist"
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/watchlist') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                className={`px-4 py-2 min-h-[44px] inline-flex items-center text-[15px] font-medium transition-colors ${
+                  isActive('/watchlist') ? 'text-foreground border-b-2 border-foreground' : 'text-muted-foreground border-b-2 border-transparent hover:text-foreground'
                 }`}
               >
                 Watchlist
@@ -107,6 +103,7 @@ const location = useLocation();
               {/* Desktop: Boutons d'actions complets */}
               <div className="hidden md:flex items-center gap-3">
                 <InstallButton />
+                <LangToggle />
 
                 <button
                   onClick={() => setIsDark(!isDark)}

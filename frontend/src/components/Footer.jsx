@@ -1,19 +1,16 @@
 import { Link } from "react-router-dom";
-import { Zap, Github, Linkedin } from "lucide-react";
+import { Github, Linkedin } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border mt-16 py-8 bg-card/30">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto max-w-[1120px] px-4">
         <div className="grid md:grid-cols-3 gap-8 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                <Zap className="w-4 h-4 text-white" />
-              </div>
-              <span className="font-bold text-lg">Tech Watch</span>
+              <span className="font-semibold text-lg">Tech Watch</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Système de veille technologique automatisé par IA.
