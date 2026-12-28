@@ -1,5 +1,5 @@
 import { levelOf, presentLevels, levelCounts, selectBrief, rankBrief, briefReason, groupByDay, daySummary } from '../brief';
-import { parisDayKey, parisDayBounds, formatDayHeading, formatTime } from '../dates';
+import { parisDayKey, parisDayBounds, formatDayHeading, formatTime, nextCollection } from '../dates';
 
 const art = (id, importance, date, extra = {}) => ({ id, importance, date, ...extra });
 
@@ -187,5 +187,23 @@ describe('selectBrief', () => {
   it('plafonne à 5', () => {
     const ranked = Array.from({ length: 8 }, (_, i) => art(`r${i}`, 3, 'x', { rangDuJour: i + 1 }));
     expect(selectBrief(ranked, day).items).toHaveLength(5);
+  });
+});
+
+describe('nextCollection (10:30 et 18:30, heure de Paris)', () => {
+  it('avant 10:30 → 10:30 le jour même', () => {
+    expect(nextCollection(new Date('2026-12-28T08:00:00Z'))).toEqual({ time: '10:30', tomorrow: false }); // 09:00 Paris
+  });
+  it('entre les deux passages → 18:30', () => {
+    expect(nextCollection(new Date('2026-12-28T10:00:00Z'))).toEqual({ time: '18:30', tomorrow: false }); // 11:00
+    expect(nextCollection(new Date('2026-12-28T09:30:00Z'))).toEqual({ time: '18:30', tomorrow: false }); // 10:30 pile : la passe a eu lieu
+  });
+  it('après 18:30 → demain 10:30', () => {
+    expect(nextCollection(new Date('2026-12-28T17:30:00Z'))).toEqual({ time: '10:30', tomorrow: true }); // 18:30 pile
+    expect(nextCollection(new Date('2026-12-28T22:00:00Z'))).toEqual({ time: '10:30', tomorrow: true }); // 23:00
+  });
+  it("suit l'heure d'été de Paris (UTC+2)", () => {
+    expect(nextCollection(new Date('2026-07-01T08:00:00Z'))).toEqual({ time: '10:30', tomorrow: false }); // 10:00 Paris
+    expect(nextCollection(new Date('2026-07-01T08:45:00Z'))).toEqual({ time: '18:30', tomorrow: false }); // 10:45 Paris
   });
 });

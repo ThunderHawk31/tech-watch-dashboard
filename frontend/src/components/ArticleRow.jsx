@@ -45,7 +45,10 @@ const ArticleRow = memo(({ article, onOpenModal, onTickerClick, activeTicker, on
       ? 'text-[17px] font-medium leading-snug text-foreground'
       : 'text-[15px] font-normal leading-snug text-muted-foreground hover:text-foreground';
   const metaClass = level === 'mineur' ? 'text-dim' : 'text-muted-foreground';
-  const stamp = showDate ? `${formatShortDate(article.date)} ${formatTime(article.date)}` : formatTime(article.date);
+  // Un favori ancien peut n'avoir ni date valide ni secteur : on n'affiche que ce qui existe.
+  const validDate = !!article.date && !Number.isNaN(new Date(article.date).getTime());
+  const stamp = !validDate ? '' : showDate ? `${formatShortDate(article.date)} ${formatTime(article.date)}` : formatTime(article.date);
+  const sector = article.secteur || 'Autre';
 
   const open = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -57,13 +60,11 @@ const ArticleRow = memo(({ article, onOpenModal, onTickerClick, activeTicker, on
     <article
       data-testid="article-row"
       data-level={level}
-      className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[72px_minmax(0,1fr)_auto] gap-x-4 border-b ${marked ? 'border-border' : 'border-muted'} ${rowPadding}`}
+      className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b ${marked ? 'border-border' : 'border-muted'} ${rowPadding}`}
     >
-      <span className={`hidden sm:block font-mono tabular text-sm pt-0.5 ${metaClass}`}>{stamp}</span>
-
       <div className="min-w-0">
         <a
-          href={`/app?article=${article.id}`}
+          href={article.id ? `/app?article=${article.id}` : (article.url || '#')}
           onClick={open}
           className={`block hover:underline underline-offset-4 ${titleClass}`}
         >
@@ -81,21 +82,29 @@ const ArticleRow = memo(({ article, onOpenModal, onTickerClick, activeTicker, on
               <span aria-hidden="true">·</span>
             </>
           )}
-          <span className="sm:hidden font-mono tabular text-xs">{stamp}</span>
-          <span className="sm:hidden" aria-hidden="true">·</span>
-          <span className={sectorTintClass(article.secteur)}>{article.secteur}</span>
+          {stamp && (
+            <>
+              <span className="font-mono tabular text-xs">{stamp}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <span className={sectorTintClass(sector)}>{sector}</span>
           {(article.actions || []).map(action => (
             <span key={action} className="inline-flex items-center gap-x-1.5">
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => onTickerClick?.(action)}
-                aria-pressed={activeTicker === action}
-                aria-label={`Filtrer sur ${action}`}
-                className={`font-mono text-xs px-1.5 sm:px-0 py-[14px] sm:py-0.5 hover:text-foreground hover:underline underline-offset-4 ${activeTicker === action ? 'text-foreground underline' : ''}`}
-              >
-                {action}
-              </button>
+              {onTickerClick ? (
+                <button
+                  type="button"
+                  onClick={() => onTickerClick(action)}
+                  aria-pressed={activeTicker === action}
+                  aria-label={`Filtrer sur ${action}`}
+                  className={`font-mono text-xs px-1.5 sm:px-0 py-[14px] sm:py-0.5 hover:text-foreground hover:underline underline-offset-4 ${activeTicker === action ? 'text-foreground underline' : ''}`}
+                >
+                  {action}
+                </button>
+              ) : (
+                <span className="font-mono text-xs">{action}</span>
+              )}
             </span>
           ))}
           {article.sentiment && (
@@ -126,7 +135,7 @@ const ArticleRow = memo(({ article, onOpenModal, onTickerClick, activeTicker, on
           type="button"
           onClick={() => toggleFavorite(article)}
           aria-pressed={fav}
-          aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+          aria-label={`${fav ? "Retirer des favoris" : "Ajouter aux favoris"} : ${title}`}
           className="inline-flex items-center justify-center h-11 w-11 hover:text-foreground"
         >
           <Star className={`w-4 h-4 ${fav ? 'fill-current text-foreground' : ''}`} />

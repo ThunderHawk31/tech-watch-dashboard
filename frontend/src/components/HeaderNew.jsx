@@ -117,6 +117,7 @@ const location = useLocation();
               {/* Mobile: Badge favoris uniquement (le toggle theme est dans le menu) */}
               <Link
                 to="/favoris"
+                aria-label={favorites.length > 0 ? `Mes favoris (${favorites.length})` : "Mes favoris"}
                 className="relative p-2 rounded-lg hover:bg-muted transition-colors md:hidden"
               >
                 <Bookmark className="w-5 h-5" />

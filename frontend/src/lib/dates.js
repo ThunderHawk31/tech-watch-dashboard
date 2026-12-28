@@ -73,3 +73,14 @@ const shortDateFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, day: 'n
 
 // "22 déc."
 export const formatShortDate = (date) => shortDateFormat.format(new Date(date));
+
+// Heures (Paris) des deux collectes n8n quotidiennes.
+export const COLLECTION_TIMES = ['10:30', '18:30'];
+
+// Prochaine collecte à partir de `now` : { time: '18:30', tomorrow: false }.
+// Avant 10:30 → 10:30 ; entre 10:30 et 18:30 → 18:30 ; ensuite → demain 10:30.
+export function nextCollection(now = new Date()) {
+  const current = timeFormat.format(now); // "HH:MM" à Paris
+  const next = COLLECTION_TIMES.find(t => current < t);
+  return next ? { time: next, tomorrow: false } : { time: COLLECTION_TIMES[0], tomorrow: true };
+}

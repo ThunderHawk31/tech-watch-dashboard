@@ -206,7 +206,7 @@ Un point de 6 px devant le mot du sentiment : rouge `#d85a5a` (négatif, 4,6:1),
 - **Résumé** (400, 1rem, 1.45, mesure max 760 px) : une phrase, jamais plus de deux lignes.
 - **Méta** (400, 0.8125rem, gris acier) : « Finance · GPW · positif ».
 - **Libellé de niveau** (Mono 500, 0.75rem, capitales, +0.06em) : « MAJEUR », en tête de la ligne de méta (jamais au-dessus du titre : un surtitre est interdit par le plancher de qualité d'Impeccable).
-- **Heure** (Mono 400, 0.875rem) : colonne de 56 px à gauche des lignes.
+- **Heure** (Mono 400, 0.75rem) : première information de la ligne de méta, jamais une colonne séparée (le tri par importance rend une colonne d'heures non chronologique).
 
 Polices chargées depuis Google Fonts, déjà autorisées par la CSP actuelle (`fonts.googleapis.com`, `fonts.gstatic.com`). L'auto-hébergement reste une décision ouverte. Les tickers gardent 12 px (décision produit, en Mono) ; sur mobile seul leur padding grandit pour atteindre 44 px de zone tactile (mesuré : 44 px de haut).
 
@@ -214,9 +214,9 @@ Polices chargées depuis Google Fonts, déjà autorisées par la CSP actuelle (`
 
 Une colonne de lecture, centrée, de 1 120 px maximum, avec 24 px de marge latérale (16 px sur mobile). Aucune grille de cartes : le contenu est une pile verticale de lignes séparées par un filet de 1 px.
 
-L'ordre de la page est fixe (le brief disparaît dès qu'un filtre ou une recherche est actif, et ses articles sont exclus de la liste du dessous) : titre de page avec, dessous, une ligne discrète de chiffres réels (articles du jour, secteur le plus actif, heure de la dernière collecte) ; « Aujourd'hui en bref » (3 à 5 articles) ; une seule ligne de recherche et de puces de secteur ; la légende des niveaux ; puis la liste du jour. Le premier article se lit sans défiler.
+L'ordre de la page est fixe (le brief disparaît dès qu'un filtre ou une recherche est actif, et ses articles sont exclus de la liste du dessous) : titre de page, à droite duquel « Prochaine collecte à 18:30 » (10:30 ou 18:30 selon l'heure de Paris, « demain à 10:30 » après 18:30) et le bouton d'actualisation ; dessous, une ligne discrète de chiffres réels (articles du jour, secteur le plus actif, heure de la dernière collecte) ; « Aujourd'hui en bref » (3 à 5 articles) ; une seule ligne de recherche et de puces de secteur ; la légende des niveaux ; puis la liste du jour. Le premier article se lit sans défiler.
 
-Rythme vertical par niveau : 22 px de padding pour une ligne de tête, 16 px pour la normale, 12 px pour les mineures. Sur écran large, une ligne de liste est une grille à trois colonnes (heure de 72 px, contenu, puis favori et partage). Sur mobile, l'heure passe dans la ligne de métadonnées et la liste est en une colonne.
+Rythme vertical par niveau : 22 px de padding pour une ligne de tête, 16 px pour la normale, 12 px pour les mineures. Une ligne de liste est une grille à deux colonnes (contenu, puis favori et partage), sur tous les écrans ; l'heure est dans la ligne de métadonnées.
 
 Les cibles tactiles font au moins 44 px de haut (champs, puces de secteur, boutons, fermeture du bandeau).
 
@@ -234,13 +234,13 @@ Presque rectiligne : les champs ont un rayon de 6 px, les puces de secteur sont 
 ## Components
 
 ### Lignes d'articles
-Le composant central, en quatre intensités. **Brief** (20 px, gras, rang en mono, une phrase de pourquoi sur deux lignes au plus, méta à droite) ; **Tête** (24 px, 20 px sur mobile ; résumé de deux lignes ; le libellé « MAJEUR » ouvre la ligne de méta, en ambre) ; **Normale** (17 px, méta) ; **Mineure** (15 px, gris acier, méta en gris voilé). La méta se lit « [MAJEUR] · heure (mobile) · Secteur teinté · tickers · ● sentiment ». Le titre est le lien vers l'article ; au survol il passe de `ink-muted` à `ink`, avec soulignement au focus clavier visible.
+Le composant central, en quatre intensités. **Brief** (20 px, gras, rang en mono, une phrase de pourquoi sur deux lignes au plus, méta à droite) ; **Tête** (24 px, 20 px sur mobile ; résumé de deux lignes ; le libellé « MAJEUR » ouvre la ligne de méta, en ambre) ; **Normale** (17 px, méta) ; **Mineure** (15 px, gris acier, méta en gris voilé). La méta se lit « [MAJEUR] · heure · Secteur teinté · tickers · ● sentiment ». Le titre est le lien vers l'article ; au survol il passe de `ink-muted` à `ink`, avec soulignement au focus clavier visible.
 
 ### Recherche et filtres
 Une seule ligne : un champ de recherche (190 px, fond `field`, bordure `field-border`, 44 px de haut), les puces de secteur, et un bouton texte « Filtres » à droite (sans cadre, avec le nombre de réglages actifs). Tri, Sentiment et Importance minimale sont dans un panneau replié sous cette ligne, chacun avec un libellé visible ; il s'ouvre de lui-même si l'un d'eux est actif. L'importance minimale ne propose que les niveaux qui ont au moins un article. La ligne passe à la ligne sur écran étroit.
 
 ### Puces de secteur
-Huit pilules à bordure, sans teinte (la teinte est réservée au mot du secteur dans les lignes), avec le compteur du jour en mono (« Cybersécurité 3 »). Une puce sans article ce jour-là n'a pas de compteur et est pâle (texte `ink-dim`, bordure `border` au lieu de `field-border`) : elle reste cliquable et reprend l'aspect normal au survol. Actives : fond `ink`, texte `ground`, `aria-pressed` vrai. Sur mobile, elles défilent horizontalement.
+Huit pilules à bordure, sans teinte (la teinte est réservée au mot du secteur dans les lignes), avec le compteur du jour en mono (« Cybersécurité 3 »), précédées du libellé visible « Articles aujourd'hui : » : le filtre, lui, cherche dans tous les jours, et la liste le dit (« 99 articles, tous les jours · Effacer les filtres »). Une puce sans article ce jour-là n'a pas de compteur et est pâle (texte `ink-dim`, bordure `border` au lieu de `field-border`) : elle reste cliquable et reprend l'aspect normal au survol. Actives : fond `ink`, texte `ground`, `aria-pressed` vrai. Sur mobile, elles défilent horizontalement.
 
 ### Légende des niveaux
 Une ligne unique en tête de liste : « Systémique (5) · Majeur (4) · Notable (3) · Mineur (1-2) ». N'affiche que les niveaux présents dans ce qui est affiché (brief et liste), pas ceux de la base entière : elle change avec les filtres. Seul « Majeur » (et « Systémique ») est en ambre.
@@ -255,7 +255,7 @@ Sous le titre, en méta (13 px) : « 6 articles aujourd'hui · Cybersécurité l
 Liens texte en une ligne, 15 px. Page active : `ink` avec un soulignement de 2 px en `ink` ; les autres en `ink-muted`. (La maquette soulignait la page active en ambre ; c'est écarté, l'ambre est réservé aux niveaux.)
 
 ### Barre d'installation
-Barre basse de 52 px minimum sur fond `field`, filet supérieur, une phrase, un lien « Installer » souligné, une croix de 44 px. Elle réserve sa hauteur (padding-bottom du body) et décale le bouton de chat.
+Barre basse de 52 px minimum sur fond `field`, filet supérieur, une phrase, un lien « Installer » souligné, une croix de 44 px. Elle réserve sa hauteur (padding-bottom du body) et décale le bouton de chat. Sur mobile, le bouton de chat se range contre le bord de l'écran quand on descend dans la page et revient quand on remonte, pour ne pas recouvrir la recherche ni le bouton Partager.
 
 ## Do's and Don'ts
 
@@ -275,3 +275,6 @@ Barre basse de 52 px minimum sur fond `field`, filet supérieur, une phrase, un 
 - **Don't** empiler trois cartes identiques en grille, ni animer l'entrée des lignes (pas de cascade `fadeInUp`) ; respecter `prefers-reduced-motion`.
 - **Don't** afficher `score_reason` tel quel : le brief n'en montre qu'une ligne nettoyée, et rien s'il parle de critères de notation. `pourquoi`, écrit pour le lecteur, passe avant.
 - **Do** construire le brief sur le classement éditorial du jour (`rang_date` = aujourd'hui à Paris, trié par `rang_du_jour`, écrit par le workflow n8n « Classement du jour » à 10h45 et 18h45) ; sans classement, importance puis date.
+
+### Page Favoris
+Même ligne d'article que l'accueil, avec la date courte avant l'heure, dans une colonne de 1 120 px. Titre « Mes favoris » (28 px), une ligne « 3 articles sauvegardés sur cet appareil » (les favoris sont dans le navigateur), puis les lignes dans l'ordre d'ajout. Les tickers y sont du texte (aucun filtre à déclencher). État vide : une phrase et un lien « Voir les articles du jour », sans icône.

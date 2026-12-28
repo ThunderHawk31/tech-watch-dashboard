@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Info, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchArticles as fetchArticlesAPI, fetchArticleById, fetchStats, fetchLatestArticleDate, fetchDayArticles, fetchRankedBrief } from "../api";
 import { selectBrief, levelCounts, groupByDay, daySummary } from "../lib/brief";
-import { formatDayLong, formatDayHeading, formatTime } from "../lib/dates";
+import { formatDayLong, formatDayHeading, formatTime, nextCollection } from "../lib/dates";
 import { sectorConfig, sectorTintClass } from "../lib/config";
 import { useAdmin } from "../contexts/AdminContext";
 import { supabase } from "../lib/supabaseClient";
@@ -63,6 +63,12 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  // Horloge à la minute : « prochaine collecte » reste juste si la page reste ouverte.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(id);
+  }, []);
 
   const getInitialSectors = () => {
     const cats = searchParams.get("categories");
@@ -79,6 +85,11 @@ const HomePage = () => {
     sort: "recent",
     ticker: ""
   });
+
+  const resetFilters = () => {
+    setFilters({ search: "", sectors: [], sentiment: "Tous", minImportance: "0", sort: "recent", ticker: "" });
+    setPage(1);
+  };
 
   const handleTickerClick = (ticker) => {
     setFilters(f => ({ ...f, ticker: f.ticker === ticker ? "" : ticker }));
@@ -247,14 +258,16 @@ const HomePage = () => {
     return h === "aujourd'hui" || h === 'hier' ? h : `le ${h}`;
   })();
 
+  const nextRun = nextCollection(now);
+
   const updatedLabel = (() => {
     if (!latestDate) return null;
-    const diff = Math.floor((Date.now() - new Date(latestDate).getTime()) / 60000);
+    const diff = Math.max(0, Math.floor((now.getTime() - new Date(latestDate).getTime()) / 60000));
     return diff < 60 ? `il y a ${diff} min` : diff < 1440 ? `il y a ${Math.floor(diff / 60)} h` : `il y a ${Math.floor(diff / 1440)} j`;
   })();
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 pb-16">
+    <div className="mx-auto max-w-[1120px] px-4 pb-24 sm:pb-16">
       <Helmet>
         <title>{seoTitle} — Tech Watch</title>
         <meta name="description" content={seoDesc} />
@@ -268,24 +281,24 @@ const HomePage = () => {
         <link rel="canonical" href={seoUrl} />
       </Helmet>
 
-      <div className="flex items-baseline justify-between gap-x-6 pt-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 pt-7">
         <h1 className="text-[28px] font-semibold leading-tight">
           {dayData.dayKey ? `Veille du ${formatDayLong(dayData.dayKey)}` : 'Veille technologique'}
         </h1>
-        {updatedLabel && (
-          <p className="flex items-center font-mono text-[13px] tracking-[0.04em] text-muted-foreground shrink-0">
-            EN DIRECT
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={refreshing}
-              aria-label="Actualiser les articles"
-              className="inline-flex items-center justify-center h-11 w-11 -mr-3 hover:text-foreground"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
-            </button>
-          </p>
-        )}
+        <p className="ml-auto flex items-center text-[13px] text-muted-foreground">
+          <span data-testid="next-collection">
+            Prochaine collecte {nextRun.tomorrow ? 'demain ' : ''}à <span className="font-mono tabular">{nextRun.time}</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            disabled={refreshing}
+            aria-label="Actualiser les articles"
+            className="inline-flex items-center justify-center h-11 w-11 -mr-3 hover:text-foreground"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+          </button>
+        </p>
       </div>
       {summary.count > 0 && (
         <p className="text-[13px] text-muted-foreground tabular" data-testid="day-summary">
@@ -313,8 +326,17 @@ const HomePage = () => {
       />
 
       <h2 className="sr-only">Liste des articles</h2>
-      <div className="pt-4 pb-3">
+      <div className="pt-4 pb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <LevelLegend counts={visibleLevels} />
+        {filtersActive && !loading && !loadError && (
+          <p className="text-[13px] text-muted-foreground" data-testid="result-count">
+            <span className="font-mono tabular">{totalCount}</span> article{totalCount > 1 ? 's' : ''}, tous les jours
+            {' · '}
+            <button type="button" onClick={resetFilters} className="underline underline-offset-4 hover:text-foreground py-3">
+              Effacer les filtres
+            </button>
+          </p>
+        )}
       </div>
 
       {loading ? (
@@ -332,11 +354,19 @@ const HomePage = () => {
         <div className="py-16" data-testid="no-articles">
           <Info className="w-6 h-6 mb-3 text-muted-foreground" aria-hidden="true" />
           <h3 className="text-lg font-medium mb-2">Aucun article trouvé</h3>
-          <p className="text-muted-foreground mb-4">Essayez de modifier vos filtres de recherche.</p>
-          <Button onClick={() => fetchArticles()} variant="outline" className="gap-2 h-11">
-            <RefreshCw className="w-4 h-4" />
-            Recharger
-          </Button>
+          <p className="text-muted-foreground mb-4">
+            {filtersActive ? "Aucun article ne correspond à ces filtres." : "Aucun article à afficher pour le moment."}
+          </p>
+          {filtersActive ? (
+            <Button onClick={resetFilters} variant="outline" className="h-11">
+              Effacer les filtres
+            </Button>
+          ) : (
+            <Button onClick={() => fetchArticles()} variant="outline" className="gap-2 h-11">
+              <RefreshCw className="w-4 h-4" />
+              Recharger
+            </Button>
+          )}
         </div>
       ) : (
         <>

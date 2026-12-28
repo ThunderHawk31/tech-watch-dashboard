@@ -117,7 +117,7 @@ const styles = {
     justifyContent: 'center',
     zIndex: 9999,
     boxShadow: '0 10px 25px rgba(0,0,0,0.35)',
-    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    transition: 'transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease',
   },
   errorBubble: {
     alignSelf: 'flex-start',
@@ -152,6 +152,25 @@ export default function ChatWidget() {
   const sessionId = useRef(crypto.randomUUID());
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  // Mobile : le bouton se range contre le bord de l'écran quand on descend dans la
+  // page (il recouvrait la recherche et le bouton Partager des lignes) et revient
+  // quand on remonte ou qu'on est en haut.
+  const [tucked, setTucked] = useState(false);
+
+  useEffect(() => {
+    const narrow = window.matchMedia('(max-width: 639px)');
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (!narrow.matches || y < 80) setTucked(false);
+      else if (dy > 6) setTucked(true);
+      else if (dy < -6) setTucked(false);
+      if (Math.abs(dy) > 6) lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -243,6 +262,9 @@ export default function ChatWidget() {
         @media (prefers-reduced-motion: reduce) {
           .chat-dot { animation: none; opacity: 0.7; }
         }
+        @media (prefers-reduced-motion: reduce) {
+          #chat-fab { transition: none !important; }
+        }
         #chat-fab:hover {
           transform: scale(1.08);
           box-shadow: 0 14px 30px rgba(0,0,0,0.45);
@@ -295,8 +317,8 @@ export default function ChatWidget() {
       {/* ── Floating action button ── */}
       <button
         id="chat-fab"
-        style={styles.fab}
-        onClick={() => setIsOpen((v) => !v)}
+        style={tucked && !isOpen ? { ...styles.fab, transform: 'translateX(calc(100% + 1.5rem - 12px))' } : styles.fab}
+        onClick={() => { setTucked(false); setIsOpen((v) => !v); }}
         aria-label={isOpen ? 'Fermer le chat' : 'Ouvrir le chat'}
         title={isOpen ? 'Fermer le chat' : 'Assistant TechWatch'}
       >

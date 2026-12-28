@@ -147,6 +147,7 @@ Via Tech Watch - Veille IA & Tech automatisée`;
         onClick={handleShare}
         variant={variant}
         size={size}
+        aria-label={showText ? undefined : `Partager : ${article?.titre || "cet article"}`}
         className={showText ? "gap-2" : "gap-2 h-11 w-11 p-0"}
       >
         <ShareIcon className={`w-4 h-4 ${copied ? 'text-green-500' : ''}`} />

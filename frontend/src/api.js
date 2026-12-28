@@ -222,7 +222,7 @@ export async function fetchStats() {
 }
 
 // Date du tout dernier article ingéré, tous secteurs/filtres confondus —
-// pour le badge "EN DIRECT". Une seule colonne, une seule ligne : ne pas
+// pour la ligne de chiffres (dernière collecte). Une seule colonne, une seule ligne : ne pas
 // réutiliser articles[0].date d'une page paginée/filtrée, qui ne reflète
 // que ce qui est affiché à l'écran, pas l'état réel du pipeline.
 export async function fetchLatestArticleDate() {

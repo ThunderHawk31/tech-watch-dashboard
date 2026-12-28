@@ -34,6 +34,11 @@ const FiltersBar = ({ filters, setFilters, dayCounts = {}, parImportance = null,
     (String(filters.minImportance) !== '0' ? 1 : 0);
   const [open, setOpen] = useState(activeCount > 0);
 
+  // Remise à zéro depuis l'extérieur (« Effacer les filtres ») : vide aussi le champ.
+  useEffect(() => {
+    if (!filters.search) setSearchInput("");
+  }, [filters.search]); // eslint-disable-line
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters(prev => ({ ...prev, search: searchInput }));
@@ -70,6 +75,9 @@ const FiltersBar = ({ filters, setFilters, dayCounts = {}, parImportance = null,
           onChange={(e) => setSearchInput(e.target.value)}
         />
 
+        <span className="text-[13px] text-muted-foreground" aria-hidden="true">
+          {/^(aujourd|hier)/.test(dayLabel) ? `Articles ${dayLabel}` : `Articles du ${dayLabel}`} :
+        </span>
         <div role="group" aria-label={`Secteurs (compteurs de ${dayLabel})`} className="flex flex-wrap items-center gap-1.5">
           {Object.keys(sectorConfig).map((name) => {
             const active = (filters.sectors || []).includes(name);
