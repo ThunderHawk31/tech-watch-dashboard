@@ -11,6 +11,7 @@
   --popover-foreground: 0 0% 92%;
   --primary: 215 60% 25%;
   --primary-foreground: 0 0% 92%;
+  --primary-text: 215 85% 72%; /* texte/liens : --primary est trop sombre sur fond sombre */
   --secondary: 350 75% 55%;
   --secondary-foreground: 0 0% 100%;
   --muted: 225 20% 25%;
@@ -34,6 +35,7 @@
   --popover-foreground: 225 25% 15%;
   --primary: 215 60% 35%;
   --primary-foreground: 0 0% 100%;
+  --primary-text: 215 60% 35%;
   --secondary: 350 75% 55%;
   --secondary-foreground: 0 0% 100%;
   --muted: 220 15% 92%;

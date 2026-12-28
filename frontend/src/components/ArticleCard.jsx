@@ -139,7 +139,7 @@ const ArticleCard = memo(({ article, onOpenModal, onTickerClick, activeTicker, o
             />
           </div>
         )}
-        <CardTitle className="text-lg leading-tight group-hover:text-primary transition-colors flex items-start justify-between gap-2">
+        <CardTitle className="text-lg leading-tight group-hover:text-primary-text transition-colors flex items-start justify-between gap-2">
           <span>{sanitizeText(getTitle())}</span>
           {article.titre_en && (
             <button
@@ -148,7 +148,7 @@ const ArticleCard = memo(({ article, onOpenModal, onTickerClick, activeTicker, o
               style={{ padding: '8px', margin: '-8px' }}
               title={lang === 'fr' ? 'Voir en anglais' : 'Voir en français'}
             >
-              <span className={`flex p-1 rounded-md transition-colors ${lang === 'en' ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
+              <span className={`flex p-1 rounded-md transition-colors ${lang === 'en' ? 'text-primary-text bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
                 <Languages className="w-3.5 h-3.5" />
               </span>
             </button>
@@ -183,7 +183,7 @@ const ArticleCard = memo(({ article, onOpenModal, onTickerClick, activeTicker, o
         )}
       </CardContent>
       <CardFooter className="pt-0 flex items-center justify-between">
-        <Button variant="ghost" size="sm" className="gap-2 text-primary hover:text-primary">
+        <Button variant="ghost" size="sm" className="gap-2 text-primary-text hover:text-primary-text">
           <BookOpen className="w-4 h-4" />
           Lire l'analyse
         </Button>

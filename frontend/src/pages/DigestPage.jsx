@@ -55,7 +55,7 @@ function DigestCard({ digest, defaultExpanded = false }) {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             {isToday && (
-              <span className="flex items-center gap-1.5 bg-primary/10 border border-primary/20 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-primary tracking-wide">
+              <span className="flex items-center gap-1.5 bg-primary/10 border border-primary/20 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-primary-text tracking-wide">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
                 Aujourd'hui
               </span>

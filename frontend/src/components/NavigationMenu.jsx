@@ -87,7 +87,7 @@ export const NavigationMenu = ({ isOpen, setIsOpen }) => {
                     onClick={() => setIsOpen(false)}
                     className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 group ${
                       isActive
-                        ? "bg-primary/20 text-primary"
+                        ? "bg-primary/20 text-primary-text"
                         : "hover:bg-muted text-foreground"
                     }`}
                   >

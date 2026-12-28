@@ -83,7 +83,7 @@ export default function MonitoringPage() {
 
       {/* En-tête */}
       <div className="flex items-center gap-3 flex-wrap">
-        <Activity className="w-6 h-6 text-primary" />
+        <Activity className="w-6 h-6 text-primary-text" />
         <h1 className="text-2xl font-bold">Monitoring</h1>
         {latest?.checked_at && (
           <span className="text-sm text-muted-foreground ml-auto flex items-center gap-1.5">
@@ -184,7 +184,7 @@ export default function MonitoringPage() {
                           href={row.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:text-primary transition-colors truncate block"
+                          className="hover:text-primary-text transition-colors truncate block"
                           title={row.url}
                         >
                           {row.original_title || row.url}
