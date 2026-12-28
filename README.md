@@ -20,7 +20,7 @@
 
 - 📊 **≈ 16 articles analysés par jour** (7 à 23 sur les 15 derniers jours, mesuré en décembre 2026) depuis 5+ sources RSS tech/finance/crypto
 - ⚡ **Gain de temps** grâce à la curation et l'analyse automatisées
-- 🤖 **Analyse IA** via Claude API (secteur, importance 1-10, sentiment, tickers)
+- 🤖 **Analyse IA** via Claude API (secteur, importance 1-5, sentiment, tickers)
 - 🔄 **Entièrement automatisé** avec n8n, 2x par jour
 - 📱 **PWA** accessible sur mobile et desktop
 - 🔔 **Alertes Gmail** pour les articles importance ≥ 4

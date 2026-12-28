@@ -146,7 +146,7 @@ const AboutPage = () => {
             Statistiques du système
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[{ val: "+40", label: "Articles/jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "90%", label: "Gain de temps" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
+            {[{ val: "≈ 16", label: "Articles/jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "90%", label: "Gain de temps" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
               <div key={label} className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl font-bold text-primary-text">{val}</p>
                 <p className="text-sm text-muted-foreground">{label}</p>
