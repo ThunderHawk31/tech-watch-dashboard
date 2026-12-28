@@ -1,5 +1,6 @@
 import { validateFilters, sanitizeSearch } from './validation/filters';
 import { sectorConfig } from './lib/config';
+import { parisDayKey, parisDayBounds } from './lib/dates';
 
 const SUPABASE_BASE     = process.env.REACT_APP_SUPABASE_BASE_URL;
 const SUPABASE_URL      = `${SUPABASE_BASE}/rest/v1/techwatch_articles`;
@@ -53,6 +54,12 @@ function mapArticle(row) {
     tokens: row.tokens || 0,
     source: row.source || '',
     scoreReason: row.score_reason || '',
+    // Champs prévus, lus seulement si la requête les renvoie (ils ne sont PAS dans
+    // ARTICLE_COLUMNS tant que les colonnes n'existent pas : une colonne absente
+    // ferait échouer toute la requête). `pourquoi` : phrase écrite pour le lecteur ;
+    // `rang_du_jour` : classement éditorial du jour, rempli plus tard par n8n.
+    pourquoi: typeof row.pourquoi === 'string' ? row.pourquoi : '',
+    rangDuJour: Number.isFinite(row.rang_du_jour) ? row.rang_du_jour : null,
     portfolioNote: row.portfolio_note || ''
   };
 }
@@ -157,6 +164,13 @@ function computeStats(articles) {
     parSecteur[s] = (parSecteur[s] || 0) + 1;
   });
 
+  // Répartition par niveau d'importance (sert à n'afficher que les niveaux existants)
+  const parImportance = {};
+  articles.forEach(a => {
+    const i = a.importance || 0;
+    parImportance[i] = (parImportance[i] || 0) + 1;
+  });
+
   // Nombre de sentiments positifs
   const sentimentPositif = articles.filter(a => a.sentiment === 'Positif').length;
 
@@ -165,7 +179,7 @@ function computeStats(articles) {
     ? (articles.reduce((sum, a) => sum + (a.importance || 0), 0) / total).toFixed(2)
     : '0';
 
-  return { total, parSecteur, sentimentPositif, importanceMoyenne };
+  return { total, parSecteur, parImportance, sentimentPositif, importanceMoyenne };
 }
 
 // Agrégats globaux (toujours sur l'ensemble des articles, indépendamment des
@@ -223,6 +237,31 @@ export async function fetchLatestArticleDate() {
   } catch (error) {
     console.error('❌ Erreur dernière date:', error);
     return null;
+  }
+}
+
+// Articles du dernier jour (heure de Paris) où il y a eu des articles : sert au
+// brief « Aujourd'hui en bref » et aux compteurs du jour des puces de secteur.
+// Un jour ≈ 7 à 23 articles ; plafonné à 100 par sécurité.
+export async function fetchDayArticles(latestDate) {
+  try {
+    const latest = latestDate || await fetchLatestArticleDate();
+    if (!latest) return { dayKey: null, articles: [] };
+    const dayKey = parisDayKey(latest);
+    const { start, end } = parisDayBounds(dayKey);
+    const params = new URLSearchParams();
+    params.set('select', ARTICLE_COLUMNS);
+    params.append('published_at', `gte.${start}`);
+    params.append('published_at', `lt.${end}`);
+    params.set('order', 'published_at.desc');
+    params.set('limit', '100');
+    const response = await fetch(`${SUPABASE_URL}?${params.toString()}`, { headers: supabaseHeaders() });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    return { dayKey, articles: rows.map(mapArticle) };
+  } catch (error) {
+    console.error('❌ Erreur articles du jour:', error);
+    return { dayKey: null, articles: [] };
   }
 }
 

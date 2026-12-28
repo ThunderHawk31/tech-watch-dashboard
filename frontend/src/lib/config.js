@@ -16,3 +16,14 @@ export const sentimentConfig = {
   "Négatif": { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", icon: TrendingDown },
   "Neutre": { bg: "bg-gray-100 dark:bg-gray-700/30", text: "text-gray-700 dark:text-gray-400", icon: Minus },
 };
+
+// Classes de couleur informative (voir index.css) : un secteur = une teinte
+// désaturée, un sentiment = un point. Un secteur inconnu est gris.
+const SECTOR_TINT = {
+  'IA': 'sector-ia', 'Tech': 'sector-tech', 'Finance': 'sector-finance', 'Crypto': 'sector-crypto',
+  'Énergie': 'sector-energie', 'Santé': 'sector-sante', 'Cybersécurité': 'sector-cyber', 'Autre': 'sector-autre'
+};
+export const sectorTintClass = (name) => SECTOR_TINT[name] || 'sector-autre';
+
+const SENTIMENT_DOT = { 'Positif': 'dot-pos', 'Négatif': 'dot-neg', 'Neutre': 'dot-neu' };
+export const sentimentDotClass = (sentiment) => SENTIMENT_DOT[sentiment] || 'dot-neu';

@@ -1,4 +1,4 @@
-import { fetchArticles, fetchAllArticles, fetchStats } from '../api';
+import { fetchArticles, fetchAllArticles, fetchStats, fetchDayArticles } from '../api';
 
 // On mocke fetch pour inspecter l'URL PostgREST réellement construite,
 // sans dépendre d'un vrai Supabase. C'est le point qui a cassé l'export
@@ -133,5 +133,49 @@ describe('fetchStats (agrégats globaux)', () => {
     });
     const stats = await fetchStats();
     expect(stats.parSecteur).toEqual({ IA: 1, Autre: 1 });
+  });
+});
+
+describe('fetchStats : répartition par importance', () => {
+  it('compte les articles par niveau (aucun 5 : la clé n\'existe pas)', async () => {
+    mockFetchOnce({
+      body: [
+        { sector: 'IA', sentiment: 'Neutre', importance: 4 },
+        { sector: 'IA', sentiment: 'Neutre', importance: 3 },
+        { sector: 'IA', sentiment: 'Neutre', importance: 3 }
+      ]
+    });
+    const stats = await fetchStats();
+    expect(stats.parImportance).toEqual({ 3: 2, 4: 1 });
+    expect(stats.parImportance[5]).toBeUndefined();
+  });
+});
+
+describe('fetchDayArticles (brief du jour)', () => {
+  it('borne la requête au jour de Paris du dernier article', async () => {
+    mockFetchOnce({ body: [{ article_id: 'a', title: 't', published_at: '2026-12-22T09:33:00Z', importance: 3 }] });
+    const res = await fetchDayArticles('2026-12-22T09:33:00Z');
+
+    const url = calledUrl();
+    expect(url.searchParams.getAll('published_at')).toEqual([
+      'gte.2026-12-21T23:00:00.000Z',
+      'lt.2026-12-22T23:00:00.000Z'
+    ]);
+    expect(url.searchParams.get('limit')).toBe('100');
+    expect(res.dayKey).toBe('2026-12-22');
+    expect(res.articles).toHaveLength(1);
+  });
+
+  it('ne demande pas pourquoi ni rang_du_jour tant que les colonnes n\'existent pas', async () => {
+    mockFetchOnce({ body: [] });
+    await fetchDayArticles('2026-12-22T09:33:00Z');
+    const select = calledUrl().searchParams.get('select');
+    expect(select).not.toMatch(/pourquoi|rang_du_jour/);
+  });
+
+  it('retourne un jour vide plutôt que de lever une erreur', async () => {
+    mockFetchOnce({ ok: false });
+    const res = await fetchDayArticles('2026-12-22T09:33:00Z');
+    expect(res).toEqual({ dayKey: null, articles: [] });
   });
 });
