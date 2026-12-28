@@ -145,8 +145,8 @@ const AboutPage = () => {
             <TrendingUp className="w-6 h-6 text-primary-text" />
             Statistiques du système
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[{ val: "≈ 16", label: "Articles/jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "90%", label: "Gain de temps" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[{ val: "≈ 16", label: "articles triés, notés et résumés deux fois par jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
               <div key={label} className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl font-bold text-primary-text">{val}</p>
                 <p className="text-sm text-muted-foreground">{label}</p>
