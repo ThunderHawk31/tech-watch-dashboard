@@ -108,4 +108,30 @@ describe('fetchStats (agrégats globaux)', () => {
     expect(stats.sentimentPositif).toBe(2);
     expect(stats.importanceMoyenne).toBe('3.00');
   });
+
+  it('lit tous les blocs de 1000 lignes : le total n\'est pas plafonné à 1000', async () => {
+    const full = Array.from({ length: 1000 }, () => ({ sector: 'IA', sentiment: 'Neutre', importance: 3 }));
+    const rest = Array.from({ length: 167 }, () => ({ sector: 'Finance', sentiment: 'Positif', importance: 3 }));
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, headers: { get: () => null }, json: async () => full })
+      .mockResolvedValueOnce({ ok: true, status: 200, headers: { get: () => null }, json: async () => rest });
+
+    const stats = await fetchStats();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch.mock.calls[0][1].headers.Range).toBe('0-999');
+    expect(global.fetch.mock.calls[1][1].headers.Range).toBe('1000-1999');
+    expect(stats.total).toBe(1167);
+    expect(stats.sentimentPositif).toBe(167);
+  });
+
+  it('range un secteur inconnu dans « Autre » (pas de 9e secteur)', async () => {
+    mockFetchOnce({
+      body: [
+        { sector: 'IA', sentiment: 'Neutre', importance: 3 },
+        { sector: 'Immobilier', sentiment: 'Neutre', importance: 2 }
+      ]
+    });
+    const stats = await fetchStats();
+    expect(stats.parSecteur).toEqual({ IA: 1, Autre: 1 });
+  });
 });

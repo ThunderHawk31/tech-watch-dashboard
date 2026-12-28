@@ -106,7 +106,7 @@ const AdminReviewPage = () => {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
         <p className="text-muted-foreground mb-4">Accès réservé.</p>
-        <Link to="/admin-login" className="text-primary underline">Se connecter</Link>
+        <Link to="/admin-login" className="text-primary-text underline">Se connecter</Link>
       </div>
     );
   }

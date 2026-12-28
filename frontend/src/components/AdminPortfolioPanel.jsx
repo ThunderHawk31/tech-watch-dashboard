@@ -119,7 +119,7 @@ const AdminPortfolioPanel = () => {
                       href={a.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline text-xs w-fit"
+                      className="inline-flex items-center gap-1 text-primary-text hover:underline text-xs w-fit"
                     >
                       Lire l'article source <ExternalLink className="w-3 h-3" />
                     </a>

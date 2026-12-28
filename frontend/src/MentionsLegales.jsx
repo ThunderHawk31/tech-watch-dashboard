@@ -17,7 +17,7 @@ const MentionsLegales = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
-          <Scale className="w-8 h-8 text-primary" />
+          <Scale className="w-8 h-8 text-primary-text" />
           Mentions Légales
         </h1>
         <p className="text-muted-foreground">
@@ -39,8 +39,8 @@ const MentionsLegales = () => {
           <CardContent className="space-y-2 text-sm">
             <p><strong>Nom :</strong> Nolan Macé</p>
             <p><strong>Statut :</strong> Étudiant en BTS SIO SISR (Services Informatiques aux Organisations)</p>
-            <p><strong>Email :</strong> <a href="mailto:nolan.mace49@gmail.com" className="text-primary hover:underline">nolan.mace49@gmail.com</a></p>
-            <p><strong>Site web :</strong> <a href="https://techwatch.fr" className="text-primary hover:underline">techwatch.fr</a></p>
+            <p><strong>Email :</strong> <a href="mailto:nolan.mace49@gmail.com" className="text-primary-text hover:underline">nolan.mace49@gmail.com</a></p>
+            <p><strong>Site web :</strong> <a href="https://techwatch.fr" className="text-primary-text hover:underline">techwatch.fr</a></p>
           </CardContent>
         </Card>
 
@@ -57,14 +57,14 @@ const MentionsLegales = () => {
               <p className="font-semibold mb-1">Frontend</p>
               <p><strong>Hébergeur :</strong> Vercel Inc.</p>
               <p><strong>Adresse :</strong> 340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
-              <p><strong>Site :</strong> <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">vercel.com</a></p>
+              <p><strong>Site :</strong> <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" className="text-primary-text hover:underline">vercel.com</a></p>
             </div>
 
             <div>
               <p className="font-semibold mb-1">Backend & Automation</p>
               <p><strong>Hébergeur :</strong> Railway Corp.</p>
               <p><strong>Adresse :</strong> 2261 Market Street, San Francisco, CA 94114, USA</p>
-              <p><strong>Site :</strong> <a href="https://railway.app" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">railway.app</a></p>
+              <p><strong>Site :</strong> <a href="https://railway.app" target="_blank" rel="noopener noreferrer" className="text-primary-text hover:underline">railway.app</a></p>
             </div>
           </CardContent>
         </Card>
@@ -192,13 +192,13 @@ const MentionsLegales = () => {
               Pour toute question concernant ces mentions légales, vous pouvez contacter :
             </p>
             <p>
-              <strong>Email :</strong> <a href="mailto:nolan.mace49@gmail.com" className="text-primary hover:underline">nolan.mace49@gmail.com</a>
+              <strong>Email :</strong> <a href="mailto:nolan.mace49@gmail.com" className="text-primary-text hover:underline">nolan.mace49@gmail.com</a>
             </p>
             <p>
-              <strong>LinkedIn :</strong> <a href="https://linkedin.com/in/nolan-macé-b8647738a" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Nolan Macé</a>
+              <strong>LinkedIn :</strong> <a href="https://linkedin.com/in/nolan-macé-b8647738a" target="_blank" rel="noopener noreferrer" className="text-primary-text hover:underline">Nolan Macé</a>
             </p>
             <p>
-              <strong>GitHub :</strong> <a href="https://github.com/ThunderHawk31" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">ThunderHawk31</a>
+              <strong>GitHub :</strong> <a href="https://github.com/ThunderHawk31" target="_blank" rel="noopener noreferrer" className="text-primary-text hover:underline">ThunderHawk31</a>
             </p>
           </CardContent>
         </Card>
@@ -224,7 +224,7 @@ const MentionsLegales = () => {
           Projet de veille technologique automatisée développé par Nolan Macé.
         </p>
         <p className="mt-2">
-          <Link to="/app" className="text-primary hover:underline">
+          <Link to="/app" className="text-primary-text hover:underline">
             Retour à l'accueil
           </Link>
         </p>

@@ -57,6 +57,7 @@ const HomePage = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const getInitialSectors = () => {
@@ -148,6 +149,7 @@ const HomePage = () => {
 
   const fetchArticles = async (targetPage = page) => {
     setLoading(true);
+    setLoadError(false);
     try {
       const data = await fetchArticlesAPI(filters, targetPage);
       setArticles(data.articles);
@@ -160,6 +162,7 @@ const HomePage = () => {
     } catch (error) {
       console.error('Erreur chargement:', error);
       toast.error("Erreur lors du chargement des articles");
+      setLoadError(true);
       setIsInitialLoad(false);
       setLoading(false);
     }
@@ -283,6 +286,16 @@ const HomePage = () => {
 
       {loading ? (
         <ArticlesSkeleton totalArticles={displayTotal} />
+      ) : loadError ? (
+        <div className="text-center py-16" role="alert" data-testid="load-error">
+          <Info className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-medium mb-2">Impossible de charger les articles</h3>
+          <p className="text-muted-foreground mb-4">Le service est peut-être indisponible. Vos filtres n'y sont pour rien : réessayez dans un instant.</p>
+          <Button onClick={() => fetchArticles()} variant="outline" className="gap-2">
+            <RefreshCw className="w-4 h-4" />
+            Réessayer
+          </Button>
+        </div>
       ) : articles.length === 0 ? (
         <div className="text-center py-16" data-testid="no-articles">
           <Info className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />

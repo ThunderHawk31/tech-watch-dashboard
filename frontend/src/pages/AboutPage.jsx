@@ -19,7 +19,7 @@ const AboutPage = () => {
       <Card className="mb-8">
         <CardContent className="p-6">
           <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <Zap className="w-6 h-6 text-primary" />
+            <Zap className="w-6 h-6 text-primary-text" />
             Le Projet
           </h2>
           <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -39,7 +39,7 @@ const AboutPage = () => {
       <Card className="mb-8">
         <CardContent className="p-6">
           <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-primary" />
+            <Cpu className="w-6 h-6 text-primary-text" />
             Comment ça fonctionne ?
           </h2>
           <div className="space-y-6">
@@ -62,7 +62,7 @@ const AboutPage = () => {
               }
             ].map(({ n, title, text }) => (
               <div key={n} className="flex gap-4">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">{n}</div>
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary-text font-bold">{n}</div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg mb-2">{title}</h3>
                   <p className="text-muted-foreground">{text}</p>
@@ -78,7 +78,7 @@ const AboutPage = () => {
                 { icon: <Zap className="w-8 h-8 text-blue-500" />, bg: "bg-blue-500/20", label: "n8n" },
                 { icon: <Cpu className="w-8 h-8 text-purple-500" />, bg: "bg-purple-500/20", label: "Claude AI" },
                 { icon: <TrendingUp className="w-8 h-8 text-green-500" />, bg: "bg-green-500/20", label: "Supabase" },
-                { icon: <Zap className="w-8 h-8 text-primary" />, bg: "bg-primary/20", label: "Dashboard" },
+                { icon: <Zap className="w-8 h-8 text-primary-text" />, bg: "bg-primary/20", label: "Dashboard" },
               ].map(({ icon, bg, label }, i, arr) => (
                 <div key={label} className="flex items-center gap-4">
                   <div className="text-center">
@@ -96,7 +96,7 @@ const AboutPage = () => {
       <Card className="mb-8">
         <CardContent className="p-6">
           <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <Info className="w-6 h-6 text-primary" />
+            <Info className="w-6 h-6 text-primary-text" />
             Pourquoi ce projet ?
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
@@ -118,7 +118,7 @@ const AboutPage = () => {
       <Card className="mb-8">
         <CardContent className="p-6">
           <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-primary" />
+            <Cpu className="w-6 h-6 text-primary-text" />
             Technologies utilisées
           </h2>
           <div className="space-y-6">
@@ -142,13 +142,13 @@ const AboutPage = () => {
       <Card className="mb-8">
         <CardContent className="p-6">
           <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-primary" />
+            <TrendingUp className="w-6 h-6 text-primary-text" />
             Statistiques du système
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[{ val: "+40", label: "Articles/jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "90%", label: "Gain de temps" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
+            {[{ val: "≈ 16", label: "Articles/jour" }, { val: "2×", label: "Exécutions/jour" }, { val: "90%", label: "Gain de temps" }, { val: "24/7", label: "Disponibilité" }].map(({ val, label }) => (
               <div key={label} className="text-center p-4 bg-muted/50 rounded-lg">
-                <p className="text-3xl font-bold text-primary">{val}</p>
+                <p className="text-3xl font-bold text-primary-text">{val}</p>
                 <p className="text-sm text-muted-foreground">{label}</p>
               </div>
             ))}

@@ -17,7 +17,7 @@ const Footer = () => {
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Système de veille technologique automatisé par IA.
-              Analyse +40 articles/jour en temps réel.
+              Analyse une quinzaine d'articles par jour, en continu.
             </p>
           </div>
 

@@ -1,4 +1,5 @@
 import { validateFilters, sanitizeSearch } from './validation/filters';
+import { sectorConfig } from './lib/config';
 
 const SUPABASE_BASE     = process.env.REACT_APP_SUPABASE_BASE_URL;
 const SUPABASE_URL      = `${SUPABASE_BASE}/rest/v1/techwatch_articles`;
@@ -168,20 +169,35 @@ function computeStats(articles) {
 }
 
 // Agrégats globaux (toujours sur l'ensemble des articles, indépendamment des
-// filtres/pagination affichés) : colonnes minimales pour rester léger même
-// avec beaucoup d'articles. Comme fetchAllArticles, plafonné au max_rows
-// Supabase (1000 lignes par défaut) — au-delà il faudra une vue/fonction
-// Postgres dédiée plutôt que de tout rapatrier côté client.
+// filtres/pagination affichés) : colonnes minimales, lues par blocs de
+// STATS_PAGE_SIZE lignes (max_rows de Supabase = 1000) jusqu'à épuisement, pour
+// que le total soit le vrai total et pas le plafond d'une seule requête.
+const STATS_PAGE_SIZE = 1000;
+const STATS_MAX_PAGES = 50; // garde-fou : 50 000 articles
+
 export async function fetchStats() {
   try {
-    const response = await fetch(
-      `${SUPABASE_URL}?select=sector,sentiment,importance`,
-      { headers: supabaseHeaders() }
-    );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const rows = await response.json();
+    const rows = [];
+    for (let page = 0; page < STATS_MAX_PAGES; page++) {
+      const from = page * STATS_PAGE_SIZE;
+      const response = await fetch(
+        `${SUPABASE_URL}?select=sector,sentiment,importance&order=article_id.asc`,
+        {
+          headers: supabaseHeaders({
+            'Range-Unit': 'items',
+            Range: `${from}-${from + STATS_PAGE_SIZE - 1}`
+          })
+        }
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const chunk = await response.json();
+      rows.push(...chunk);
+      if (chunk.length < STATS_PAGE_SIZE) break;
+    }
     return computeStats(rows.map(r => ({
-      secteur: r.sector || 'Autre',
+      // Un secteur hors des 8 secteurs connus (ex. valeur libre produite par le
+      // modèle) est compté dans « Autre » plutôt que d'ajouter un 9e secteur.
+      secteur: sectorConfig[r.sector] ? r.sector : 'Autre',
       sentiment: r.sentiment || 'Neutre',
       importance: r.importance || 0
     })));
@@ -212,7 +228,7 @@ export async function fetchLatestArticleDate() {
 
 // Tous les articles correspondant aux filtres, sans pagination — réservé à
 // l'export CSV/JSON (StatsPage), appelé à la demande au clic plutôt qu'au
-// chargement de la page. Même plafond Supabase 1000 lignes que fetchStats().
+// chargement de la page. Plafonné au max_rows Supabase (1000 lignes).
 export async function fetchAllArticles(filters = {}) {
   const validationResult = validateFilters(filters);
   if (!validationResult.isValid) {

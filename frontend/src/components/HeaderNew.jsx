@@ -50,7 +50,7 @@ const location = useLocation();
               <Link
                 to="/app"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/app') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/app') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 Accueil
@@ -58,7 +58,7 @@ const location = useLocation();
               <Link
                 to="/stats"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/stats') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/stats') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 Stats
@@ -66,7 +66,7 @@ const location = useLocation();
               <Link
                 to="/favoris"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
-                  isActive('/favoris') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/favoris') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 Favoris
@@ -79,7 +79,7 @@ const location = useLocation();
               <Link
                 to="/tendances"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/tendances') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/tendances') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 Tendances
@@ -87,7 +87,7 @@ const location = useLocation();
               <Link
                 to="/about"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/about') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/about') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 À propos
@@ -95,7 +95,7 @@ const location = useLocation();
               <Link
                 to="/watchlist"
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive('/watchlist') ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  isActive('/watchlist') ? 'bg-primary/20 text-primary-text' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 Watchlist

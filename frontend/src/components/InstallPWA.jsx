@@ -4,7 +4,17 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, X } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { InstallBar } from './InstallBar';
+
+const DISMISS_KEY = 'pwa-install-dismissed';
+const DISMISS_DAYS = 7;
+
+const recentlyDismissed = () => {
+  const raw = localStorage.getItem(DISMISS_KEY);
+  if (!raw) return false;
+  return (Date.now() - new Date(raw).getTime()) / 86400000 < DISMISS_DAYS;
+};
 
 export const InstallPWA = () => {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -16,7 +26,7 @@ export const InstallPWA = () => {
       e.preventDefault();
       console.log('📱 PWA installable détectée');
       setDeferredPrompt(e);
-      setShowInstall(true);
+      if (!recentlyDismissed()) setShowInstall(true);
     };
 
     window.addEventListener('beforeinstallprompt', handler);
@@ -58,46 +68,18 @@ export const InstallPWA = () => {
 
   const handleDismiss = () => {
     setShowInstall(false);
-    // Garder le prompt pour plus tard
+    localStorage.setItem(DISMISS_KEY, new Date().toISOString());
   };
 
   if (!showInstall) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-lg shadow-xl p-4 max-w-sm">
-        <button
-          onClick={handleDismiss}
-          className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/20 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
-        
-        <div className="flex items-start gap-3">
-          <div className="p-2 bg-white/20 rounded-lg">
-            <Download className="w-6 h-6" />
-          </div>
-          
-          <div className="flex-1">
-            <h3 className="font-semibold mb-1">
-              Installer Tech Watch
-            </h3>
-            <p className="text-sm text-white/90 mb-3">
-              Accès rapide depuis votre écran d'accueil
-            </p>
-            
-            <Button
-              onClick={handleInstall}
-              className="w-full bg-white text-violet-600 hover:bg-gray-100"
-              size="sm"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Installer
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <InstallBar
+      message="Installer Tech Watch sur votre écran d'accueil"
+      actionLabel="Installer"
+      onAction={handleInstall}
+      onDismiss={handleDismiss}
+    />
   );
 };
 
