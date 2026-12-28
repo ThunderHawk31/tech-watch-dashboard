@@ -1,19 +1,21 @@
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
-import { Info, RefreshCw, ChevronLeft, ChevronRight, Newspaper } from "lucide-react";
-import { fetchArticles as fetchArticlesAPI, fetchArticleById, fetchStats, fetchLatestArticleDate } from "../api";
-import { sectorConfig } from "../lib/config";
+import { Info, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { fetchArticles as fetchArticlesAPI, fetchArticleById, fetchStats, fetchLatestArticleDate, fetchDayArticles } from "../api";
+import { rankBrief, groupByDay, daySummary } from "../lib/brief";
+import { formatDayLong, formatDayHeading, formatTime } from "../lib/dates";
+import { sectorConfig, sectorTintClass } from "../lib/config";
 import { useAdmin } from "../contexts/AdminContext";
 import { supabase } from "../lib/supabaseClient";
 import { Button } from "../components/ui/button";
-import ArticleCard from "../components/ArticleCard";
+import ArticleRow from "../components/ArticleRow";
+import { BriefSection } from "../components/BriefSection";
+import { LevelLegend } from "../components/LevelLegend";
+import ArticleListSkeleton from "../components/ArticleListSkeleton";
 import ArticleModal from "../components/ArticleModal";
 import FiltersBar from "../components/FiltersBar";
-import FiltersBarSkeleton from "../components/FiltersBarSkeleton";
-import StatsOverview from "../components/StatsOverview";
-import ArticlesSkeleton from "../components/ArticlesSkeleton";
 import { SITE_URL } from "../lib/siteUrl";
 // Extrait le premier paragraphe du champ analyse pour og:description
 function excerptFromAnalyse(analyse = '', maxLen = 150) {
@@ -51,8 +53,9 @@ const HomePage = () => {
   const [articles, setArticles] = useState([]);
   const [stats, setStats] = useState(null);
   const [latestDate, setLatestDate] = useState(null);
+  const [dayData, setDayData] = useState({ dayKey: null, articles: [] });
+  const [dayLoading, setDayLoading] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -125,12 +128,6 @@ const HomePage = () => {
     }
   }, [filters.sectors]); // eslint-disable-line
 
-  const [displayTotal, setDisplayTotal] = useState(112);
-
-  useEffect(() => {
-    if (totalCount > 0) setDisplayTotal(totalCount);
-  }, [totalCount]);
-
   useEffect(() => {
     const articleId = searchParams.get('article');
     if (!articleId) return;
@@ -139,12 +136,19 @@ const HomePage = () => {
     });
   }, []); // eslint-disable-line
 
-  // Les stats globales (StatsOverview) et la date du dernier article ingéré
+  // Les stats globales (répartition par niveau) et la date du dernier article ingéré
   // sont indépendantes des filtres/page affichés : chargées une fois à
   // part, pas à chaque fetchArticles.
   useEffect(() => {
     fetchStats().then(setStats).catch(() => setStats(null));
-    fetchLatestArticleDate().then(setLatestDate).catch(() => setLatestDate(null));
+    fetchLatestArticleDate()
+      .then(latest => {
+        setLatestDate(latest);
+        return fetchDayArticles(latest);
+      })
+      .then(setDayData)
+      .catch(() => { setLatestDate(null); setDayData({ dayKey: null, articles: [] }); })
+      .finally(() => setDayLoading(false));
   }, []);
 
   const fetchArticles = async (targetPage = page) => {
@@ -154,7 +158,6 @@ const HomePage = () => {
       const data = await fetchArticlesAPI(filters, targetPage);
       setArticles(data.articles);
       setTotalCount(data.total);
-      setIsInitialLoad(false);
       setLoading(false);
       if (isAdmin) {
         attachNotes(data.articles).then(setArticles);
@@ -163,7 +166,6 @@ const HomePage = () => {
       console.error('Erreur chargement:', error);
       toast.error("Erreur lors du chargement des articles");
       setLoadError(true);
-      setIsInitialLoad(false);
       setLoading(false);
     }
   };
@@ -192,10 +194,12 @@ const HomePage = () => {
         fetchStats(),
         fetchLatestArticleDate()
       ]);
+      const freshDay = await fetchDayArticles(freshLatestDate);
       setArticles(data.articles);
       setTotalCount(data.total);
       setStats(freshStats);
       setLatestDate(freshLatestDate);
+      setDayData(freshDay);
       toast.success("Articles actualisés");
       if (isAdmin) {
         attachNotes(data.articles).then(setArticles);
@@ -210,8 +214,38 @@ const HomePage = () => {
 
   const totalPages = Math.ceil(totalCount / 15);
 
+  const filtersActive =
+    (filters.sectors || []).length > 0 ||
+    filters.sentiment !== 'Tous' ||
+    String(filters.minImportance) !== '0' ||
+    !!filters.search ||
+    !!filters.ticker;
+
+  // Le brief ne s'affiche que sans filtre : dès qu'on cherche, la liste est la réponse.
+  const showBrief = !filtersActive;
+  const briefIds = new Set(showBrief && filters.sort === 'recent' ? rankBrief(dayData.articles).map(a => a.id) : []);
+  const listArticles = articles.filter(a => !briefIds.has(a.id));
+  const groups = filters.sort === 'recent'
+    ? groupByDay(listArticles)
+    : [{ key: null, items: listArticles }];
+
+  // Chiffres du jour (un secteur hors des 8 est compté dans « Autre »).
+  const summary = daySummary(dayData.articles, name => (sectorConfig[name] ? name : 'Autre'));
+  const dayCounts = summary.counts;
+  const dayWhen = (() => {
+    if (!dayData.dayKey) return "aujourd'hui";
+    const h = formatDayHeading(dayData.dayKey).toLowerCase();
+    return h === "aujourd'hui" || h === 'hier' ? h : `le ${h}`;
+  })();
+
+  const updatedLabel = (() => {
+    if (!latestDate) return null;
+    const diff = Math.floor((Date.now() - new Date(latestDate).getTime()) / 60000);
+    return diff < 60 ? `il y a ${diff} min` : diff < 1440 ? `il y a ${Math.floor(diff / 60)} h` : `il y a ${Math.floor(diff / 1440)} j`;
+  })();
+
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="mx-auto max-w-[1120px] px-4 pb-16">
       <Helmet>
         <title>{seoTitle} — Tech Watch</title>
         <meta name="description" content={seoDesc} />
@@ -224,107 +258,100 @@ const HomePage = () => {
         <meta name="twitter:description" content={seoDesc} />
         <link rel="canonical" href={seoUrl} />
       </Helmet>
-      <div className="text-center mb-12">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-          Veille Technologique
-          <span className="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-            IA, Cyber & Tech
-          </span>
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Analyses automatiques par IA — Mis à jour 2×/jour
-        </p>
-        {latestDate && (() => {
-          const last = new Date(latestDate);
-          const diff = Math.floor((Date.now() - last.getTime()) / 60000);
-          const label = diff < 60
-            ? `mise à jour il y a ${diff} min`
-            : diff < 1440
-            ? `mise à jour il y a ${Math.floor(diff / 60)}h`
-            : `mise à jour il y a ${Math.floor(diff / 1440)}j`;
-          return (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '12px' }}>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: '6px',
-                fontSize: '13px', fontWeight: 500, letterSpacing: '0.05em',
-                color: '#4ade80', background: 'rgba(74,222,128,0.1)',
-                border: '0.5px solid rgba(74,222,128,0.3)',
-                borderRadius: '99px', padding: '3px 13px'
-              }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', animation: 'pulse 2s infinite' }} />
-                EN DIRECT · {label}
-                <button
-                  onClick={handleManualRefresh}
-                  disabled={refreshing}
-                  aria-label="Actualiser les articles"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'none', border: 'none', padding: '8px', margin: '-8px',
-                    color: 'inherit', cursor: refreshing ? 'default' : 'pointer'
-                  }}
-                >
-                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-                </button>
-              </span>
-            </div>
-          );
-        })()}
-      </div>
 
-      <StatsOverview stats={stats} />
-      <div className="flex justify-end mb-4">
-        <Link
-          to="/digest"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-        >
-          <Newspaper className="w-4 h-4" />
-          Digest du jour
-        </Link>
+      <div className="flex items-baseline justify-between gap-x-6 pt-7">
+        <h1 className="text-[28px] font-semibold leading-tight">
+          {dayData.dayKey ? `Veille du ${formatDayLong(dayData.dayKey)}` : 'Veille technologique'}
+        </h1>
+        {updatedLabel && (
+          <p className="flex items-center font-mono text-[13px] tracking-[0.04em] text-muted-foreground shrink-0">
+            EN DIRECT
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={refreshing}
+              aria-label="Actualiser les articles"
+              className="inline-flex items-center justify-center h-11 w-11 -mr-3 hover:text-foreground"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+            </button>
+          </p>
+        )}
       </div>
-      {isInitialLoad ? <FiltersBarSkeleton /> : <FiltersBar filters={filters} setFilters={setFilters} />}
+      {summary.count > 0 && (
+        <p className="text-[13px] text-muted-foreground tabular" data-testid="day-summary">
+          <span className="font-mono">{summary.count}</span> article{summary.count > 1 ? 's' : ''} {dayWhen}
+          {summary.topSector && <> · <span className={sectorTintClass(summary.topSector)}>{summary.topSector}</span> le plus actif (<span className="font-mono">{summary.topCount}</span>)</>}
+          {latestDate && <> · dernière collecte à <span className="font-mono">{formatTime(latestDate)}</span>{updatedLabel ? ` (${updatedLabel})` : ''}</>}
+        </p>
+      )}
+
+      {showBrief && (
+        <BriefSection
+          dayKey={dayData.dayKey}
+          articles={dayData.articles}
+          loading={dayLoading}
+          onOpenModal={handleOpenModal}
+        />
+      )}
+
+      <FiltersBar
+        filters={filters}
+        setFilters={setFilters}
+        dayCounts={dayCounts}
+        parImportance={stats?.parImportance || null}
+        dayLabel={dayData.dayKey ? formatDayHeading(dayData.dayKey).toLowerCase() : "aujourd'hui"}
+      />
+
       <h2 className="sr-only">Liste des articles</h2>
+      <div className="pt-4 pb-3">
+        <LevelLegend parImportance={stats?.parImportance} />
+      </div>
 
       {loading ? (
-        <ArticlesSkeleton totalArticles={displayTotal} />
+        <ArticleListSkeleton />
       ) : loadError ? (
-        <div className="text-center py-16" role="alert" data-testid="load-error">
-          <Info className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+        <div className="py-16" role="alert" data-testid="load-error">
           <h3 className="text-lg font-medium mb-2">Impossible de charger les articles</h3>
           <p className="text-muted-foreground mb-4">Le service est peut-être indisponible. Vos filtres n'y sont pour rien : réessayez dans un instant.</p>
-          <Button onClick={() => fetchArticles()} variant="outline" className="gap-2">
+          <Button onClick={() => fetchArticles()} variant="outline" className="gap-2 h-11">
             <RefreshCw className="w-4 h-4" />
             Réessayer
           </Button>
         </div>
-      ) : articles.length === 0 ? (
-        <div className="text-center py-16" data-testid="no-articles">
-          <Info className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+      ) : listArticles.length === 0 ? (
+        <div className="py-16" data-testid="no-articles">
+          <Info className="w-6 h-6 mb-3 text-muted-foreground" aria-hidden="true" />
           <h3 className="text-lg font-medium mb-2">Aucun article trouvé</h3>
-          <p className="text-muted-foreground mb-4">Essayez de modifier vos filtres de recherche</p>
-          <Button onClick={fetchArticles} variant="outline" className="gap-2">
+          <p className="text-muted-foreground mb-4">Essayez de modifier vos filtres de recherche.</p>
+          <Button onClick={() => fetchArticles()} variant="outline" className="gap-2 h-11">
             <RefreshCw className="w-4 h-4" />
             Recharger
           </Button>
         </div>
       ) : (
         <>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles.map((article, index) => (
-              <div
-                key={article.id}
-                className="animate-fadeInUp"
-                style={{ animationDelay: `${index * 0.05}s`, animationFillMode: 'both' }}
-              >
-                <ArticleCard
+          {groups.map(group => (
+            <section key={group.key || 'all'} aria-label={group.key ? formatDayHeading(group.key) : 'Articles'}>
+              {group.key && (
+                <h3 className="pt-6 pb-2 border-b border-border text-[13px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                  {formatDayHeading(group.key)}
+                  <span className="font-mono tabular normal-case tracking-normal"> · {group.items.length}</span>
+                </h3>
+              )}
+              {group.items.map(article => (
+                <ArticleRow
+                  key={article.id}
                   article={article}
+                  showDate={!group.key}
                   onOpenModal={handleOpenModal}
                   onTickerClick={handleTickerClick}
                   activeTicker={filters.ticker}
                   onNoteChange={handleNoteChange}
                 />
-              </div>
-            ))}
-          </div>
+              ))}
+            </section>
+          ))}
 
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-8">
